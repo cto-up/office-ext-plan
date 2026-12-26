@@ -11,7 +11,7 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 | `page/src/milestones.ts`, `MileStones.vue` | What each milestone waits on, and whether it is at risk. Office keeps the links |
 | `page/src/phone.ts` | The list a phone shows in place of the timeline |
 | `page/src/*.vue` | The page, in Vue, on [`office-app-sdk`](https://www.npmjs.com/package/office-app-sdk) |
-| `apps/ctoup_plan_timeline/` | The page as Office takes it: `manifest.json`, and `index.html`, which `npm run build` writes |
+| `apps/ctoup_plan_timeline/index.html` | The page as Office takes it, which `npm run build` writes |
 | `test/browser/` | Two people on one board, in Chromium and WebKit, with a page that stands for Office |
 
 ## Work on it
@@ -25,11 +25,11 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 
 > Note: Office's frame lets no `<form>` send, and Chrome says nothing: use buttons.
 
-> Note: it needs `office-app-sdk` and `office-ext` 0.1.1 or later, for cards in a page.
+> Note: it needs `office-ext` 0.1.2 or later, for a page in `extension.json`.
 
 ## Release a version
 
-1. Raise `version` in `extension.json`, `apps/ctoup_plan_timeline/manifest.json` and `package.json`.
+1. Raise `version` in `extension.json` and `package.json`.
 2. Push. Check: **test** is green under **Actions**.
 3. Run `npm run submit`, with the provider's key in `OFFICE_PROVIDER_KEY`.
    Check: it prints `Submitted:`.
