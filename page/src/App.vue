@@ -1,35 +1,30 @@
 <script setup lang="ts">
-import type { OfficeApp } from "office-app-sdk";
+import type { AppCard, OfficeApp } from "office-app-sdk";
 import type { OfficeToast } from "office-app-sdk/parts";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import { useCards } from "./cards";
-import { away, isoOf, long, today } from "./days";
+import { today } from "./days";
 import { wordsFor } from "./i18n";
-import { MONTHS, pathOf, placeOf, WEEKS, type Place } from "./place";
-import {
-  choiceFields,
-  entryOf,
-  datesOf,
-  groupsOf,
-  isBy,
-  isDone,
-  nextMilestone,
-  type Entry,
-} from "./plan";
-import SelectedCard from "./SelectedCard.vue";
-import TimeLine from "./TimeLine.vue";
+import NewPlan from "./NewPlan.vue";
+import { EVERY, pathOf, placeOf, type Place } from "./place";
+import PlanAsk from "./PlanAsk.vue";
+import PlanPage from "./PlanPage.vue";
+import { cardsWith, MAX_PLANS } from "./plans";
+import PlansHome from "./PlansHome.vue";
+import PlansSheet from "./PlansSheet.vue";
+import { usePlans } from "./usePlans";
 
 const props = defineProps<{ app: OfficeApp }>();
 const { locale } = props.app.context;
 const w = wordsFor(locale);
 
 const toast = useTemplateRef<OfficeToast>("toast");
-const said = ref("");
-const plan = useCards(props.app, w, (sentence, undo) =>
-  toast.value?.show(sentence, undo)
-);
-const { board, cards, drafts, failed } = plan;
+const say = (sentence: string, undo?: () => void) =>
+  toast.value?.show(sentence, undo);
+const plan = useCards(props.app, w, say);
+const { board, cards, failed } = plan;
 void plan.load();
+const team = usePlans(props.app, plan, w, say);
 
 const now = ref(today());
 const midnight = setInterval(() => (now.value = today()), 60_000);
@@ -43,73 +38,85 @@ function go(to: Partial<Place>) {
 onBeforeUnmount(() => {
   clearInterval(midnight);
   stopPlace();
+  team.stop();
   plan.stop();
 });
 
-const canChange = computed(() => !!board.value?.canChange);
 const all = computed(() => [...cards.value.values()]);
-const entries = computed(() =>
-  all.value.flatMap((card): Entry[] => {
-    const e = entryOf(
-      card,
-      plan.datesNow(card),
-      now.value,
-      drafts.value.has(card.id) ? datesOf(card, plan.types.value) : undefined
-    );
-    return e ? [e] : [];
-  })
+const here = computed(() => team.of(place.value.plan));
+/** A team without a plan sees its cards at once. */
+const home = computed(
+  () =>
+    !here.value && place.value.plan !== EVERY && team.plans.value.length > 0,
 );
-/** What is done needs no date any more. */
-const loose = computed(() =>
-  all.value.filter((c) => plan.datesNow(c).due === null && !isDone(c))
+const gone = computed(
+  () => !here.value && !["", EVERY].includes(place.value.plan),
 );
-/** A field that the board no longer has is not a way to group. */
-const by = computed(() =>
-  board.value && isBy(place.value.by, board.value) ? place.value.by : "person"
+const shown = computed(() =>
+  here.value ? cardsWith(here.value.tag, all.value) : all.value,
 );
-const groups = computed(() =>
-  board.value ? groupsOf(entries.value, by.value, board.value, w.none, locale) : []
-);
-const ways = computed(() => [
-  { key: "person", name: w.person },
-  { key: "tag", name: w.tag },
-  { key: "type", name: w.type },
-  ...(board.value ? choiceFields(board.value) : []).map((f) => ({
-    key: `field.${f.key}`,
-    name: f.label,
-  })),
+
+/** The late card that the person selected on the page of all plans. */
+const first = ref<string | null>(null);
+function open(id: string, card: string | null = null) {
+  first.value = card;
+  go({ plan: id });
+}
+
+const phone = matchMedia("(max-width: 639px)");
+const narrow = ref(phone.matches);
+const turned = () => (narrow.value = phone.matches);
+phone.addEventListener("change", turned);
+onBeforeUnmount(() => phone.removeEventListener("change", turned));
+
+const ask = ref<"plans" | "new" | "rename" | "pick" | "remove" | null>(null);
+const busy = ref(false);
+const refused = ref("");
+const others = computed(() => [
+  { id: "", label: w.allPlans },
+  { id: EVERY, label: w.everyCard },
+  ...team.plans.value
+    .filter((p) => !p.finishedAt && p.id !== here.value?.id)
+    .map((p) => ({ id: p.id, label: p.name })),
+  ...(team.canEdit.value ? [{ id: "+", label: w.newPlan }] : []),
 ]);
-const late = computed(() =>
-  entries.value.filter((e) => e.late).sort((a, b) => a.due - b.due)
-);
-const next = computed(() => nextMilestone(entries.value, now.value));
-const done = computed(() => entries.value.filter((e) => isDone(e.card)).length);
-
-const chosen = ref<string | null>(null);
-const refused = ref(false);
-const card = computed(() =>
-  chosen.value ? cards.value.get(chosen.value) : undefined
-);
-const line = useTemplateRef("line");
-const panel = useTemplateRef("panel");
-
-function select(id: string, byKeyboard: boolean) {
-  chosen.value = id;
-  refused.value = false;
-  if (byKeyboard) requestAnimationFrame(() => panel.value?.focus());
+const actions = computed(() => [
+  { id: "pick", label: w.pick },
+  { id: "rename", label: w.rename },
+  { id: "finish", label: here.value?.finishedAt ? w.reopen : w.finish },
+  { id: "remove", label: w.remove, look: "delete" as const },
+]);
+type Picked = CustomEvent<{ id: string }>;
+const change = ({ detail: { id } }: Picked) =>
+  id === "+" ? begin() : open(id);
+function pick({ detail: { id } }: Picked) {
+  if (id === "finish") void team.finish(here.value!, !here.value!.finishedAt);
+  else ask.value = id as "pick";
 }
-function close() {
-  const id = chosen.value;
-  chosen.value = null;
+
+function begin() {
+  if (team.full.value) say(w.tooManyPlans(MAX_PLANS));
+  else ask.value = "new";
+  refused.value = "";
+}
+async function make(name: string, tag: string, picked: AppCard[]) {
+  busy.value = true;
+  const { id, why } = await team.make(name, tag, picked);
+  busy.value = false;
+  refused.value = why ?? "";
   if (!id) return;
-  const chip = document.querySelector<HTMLElement>(
-    `.loose [data-id="${CSS.escape(id)}"]`
-  );
-  if (chip) chip.focus();
-  else line.value?.focusCard(id);
+  ask.value = null;
+  open(id);
 }
-function pressChip(e: MouseEvent, id: string) {
-  if (!line.value?.dragged()) select(id, e.detail === 0);
+function done(run: (p: NonNullable<typeof here.value>) => unknown) {
+  ask.value = null;
+  void run(here.value!);
+}
+function remove(tagToo: boolean) {
+  done((p) => {
+    go({ plan: "" });
+    return team.remove(p, tagToo);
+  });
 }
 
 async function act(run: () => Promise<unknown>) {
@@ -117,143 +124,136 @@ async function act(run: () => Promise<unknown>) {
     await run();
   } catch (e) {
     if ((e as { code?: string }).code !== "cancelled")
-      toast.value?.show((e as Error).message);
+      say((e as Error).message);
   }
 }
-/** Office's own panel takes the place of the page's. */
-function open(id: string) {
-  chosen.value = null;
-  void act(() => props.app.openCard(id));
-}
-const add = () =>
-  act(() =>
-    props.app.action("cards.create", {
-      cards: [{ title: w.newCard, dueOn: isoOf(now.value + 7) }],
-    })
-  );
 </script>
 
 <template>
-  <main :aria-busy="!board && !failed">
-    <h1 class="sr">Plan</h1>
+  <main :aria-busy="!board && !failed" :class="{ home }">
     <p v-if="failed" role="alert" class="note">
-      {{ failed }} <office-button @click="plan.load()">{{ w.retry }}</office-button>
+      {{ failed }}
+      <office-button @click="plan.load()">{{ w.retry }}</office-button>
     </p>
     <p v-else-if="!board" class="note muted" role="status">{{ w.loading }}</p>
     <template v-else>
-      <header class="top">
-        <div class="sums">
-          <p>
-            {{ w.cards(entries.length + loose.length) }} · {{ w.done(done) }}
-            <template v-if="late.length">
-              ·
-              <button
-                type="button"
-                class="late link"
-                @click="line?.reveal(late[0]!.card.id)"
-              >
-                {{ w.late(late.length) }}
-              </button>
-            </template>
-          </p>
-          <p class="next">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path class="stone" d="M8 1l7 7-7 7-7-7z" />
-            </svg>
-            <span v-if="next"
-              >{{ w.next }} <strong dir="auto">{{ next.card.title }}</strong> {{ w.on }}
-              {{ long(next.due, locale) }}, {{ away(next.due, locale, now) }}</span
-            >
-            <span v-else class="muted">{{ w.noMilestone }}</span>
-          </p>
-        </div>
-        <div class="ways">
-          <label>
-            {{ w.by }}
-            <span class="pick">
-              <select
-                :value="by"
-                @change="go({ by: ($event.target as HTMLSelectElement).value })"
-              >
-                <option v-for="o in ways" :key="o.key" :value="o.key">{{ o.name }}</option>
-              </select>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-            </span>
-          </label>
-          <div role="group" :aria-label="w.show" class="seg">
-            <button
-              v-for="[days, name] in [[WEEKS, w.weeks], [MONTHS, w.months]] as const"
-              :key="days"
-              type="button"
-              :aria-pressed="place.days === days"
-              @click="go({ days })"
-            >
-              {{ name }}
-            </button>
-          </div>
-          <office-button @click="line?.toDay(now)">{{ w.toToday }}</office-button>
-          <office-button v-if="canChange" look="primary" @click="add">{{
-            w.add
-          }}</office-button>
-        </div>
-      </header>
-      <p v-if="board.truncated" class="note">{{ w.truncated }}</p>
-      <p v-if="!canChange" class="note muted">{{ w.readOnly }}</p>
-      <p v-if="!all.length" class="note">{{ w.noCard }}</p>
-      <p v-else-if="!entries.length" class="note">{{ w.empty }}</p>
-      <TimeLine
-        ref="line"
-        :groups="groups"
-        :entries="entries"
-        :plan="plan"
-        :days="place.days"
+      <p v-if="gone" class="note" role="status">{{ w.planGone }}</p>
+      <PlansHome
+        v-if="home"
+        :plans="team.plans.value"
+        :cards="all"
+        :types="board.types"
         :now="now"
-        :selected="chosen"
+        :can-edit="team.canEdit.value"
         :w="w"
         :locale="locale"
-        @select="select"
-        @say="said = $event"
+        @open="open"
+        @late="open"
+        @make="begin"
       />
-      <ul class="key muted" :aria-label="w.key">
-        <li v-for="(name, look) in w.looks" :key="look">
-          <i :class="look" aria-hidden="true" />{{ name }}
-        </li>
-      </ul>
-      <section v-if="loose.length" class="loose" :class="{ aside: card }">
-        <h2>{{ w.noDate(loose.length) }}</h2>
-        <p v-if="canChange && entries.length" class="muted small">{{ w.noDateHint }}</p>
-        <ul>
-          <li v-for="c in loose" :key="c.id">
-            <button
-              type="button"
-              :data-id="c.id"
-              :aria-pressed="chosen === c.id"
-              aria-describedby="hint-loose"
-              dir="auto"
-              @pointerdown="$event.button === 0 && line?.begin($event, c.id, 'all')"
-              @click="pressChip($event, c.id)"
-            >
-              {{ c.title }}
-            </button>
-          </li>
-        </ul>
-      </section>
-      <SelectedCard
-        v-if="card"
-        :key="card.id"
-        ref="panel"
-        v-model:refused="refused"
-        :card="card"
+      <PlanPage
+        v-else
+        :key="place.plan"
+        :app="app"
         :plan="plan"
+        :of="here"
+        :cards="shown"
+        :place="place"
+        :now="now"
+        :first="first"
+        :narrow="narrow"
         :w="w"
         :locale="locale"
-        @close="close"
-        @open="open(card.id)"
+        @go="go"
+        @act="act"
+      >
+        <template #title>
+          <div class="title">
+            <h1>
+              <button
+                v-if="team.plans.value.length && narrow"
+                type="button"
+                class="to-plans"
+                aria-haspopup="dialog"
+                @click="ask = 'plans'"
+              >
+                <span dir="auto">{{ here?.name ?? w.everyCard }}</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+              <office-menu
+                v-else-if="team.plans.value.length"
+                :items="others"
+                :label="w.otherPlan"
+                @pick="change"
+                ><span dir="auto">{{ here?.name ?? w.everyCard }}</span
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" /></svg
+              ></office-menu>
+              <template v-else>{{ w.everyCard }}</template>
+            </h1>
+            <office-menu
+              v-if="here && team.canEdit.value"
+              :items="actions"
+              :label="w.morePlan"
+              @pick="pick"
+            />
+          </div>
+        </template>
+        <p
+          v-if="!team.plans.value.length && all.length && team.canEdit.value"
+          class="note muted"
+        >
+          {{ w.noPlan }}
+          <button type="button" class="link steel" @click="begin">
+            {{ w.newPlan }}
+          </button>
+        </p>
+      </PlanPage>
+      <NewPlan
+        v-if="ask === 'new'"
+        :cards="all"
+        :plans="team.plans.value"
+        :busy="busy"
+        :refused="refused"
+        :w="w"
+        :locale="locale"
+        @close="ask = null"
+        @make="make"
+      />
+      <PlansSheet
+        v-else-if="ask === 'plans'"
+        :plans="team.plans.value"
+        :here="here?.id ?? ''"
+        :cards="all"
+        :types="board.types"
+        :now="now"
+        :can-edit="team.canEdit.value"
+        :w="w"
+        :locale="locale"
+        @close="ask = null"
+        @open="
+          (id) => {
+            ask = null;
+            open(id);
+          }
+        "
+        @make="begin"
+      />
+      <PlanAsk
+        v-else-if="ask && here"
+        :what="ask"
+        :plan="here"
+        :cards="all"
+        :w="w"
+        :locale="locale"
+        @close="ask = null"
+        @rename="(name) => done((p) => team.rename(p, name))"
+        @pick="(picked) => done((p) => team.add(p.tag, picked))"
+        @remove="remove"
       />
     </template>
-    <p id="hint" hidden>{{ canChange ? w.hint : w.hintRead }}</p>
-    <p id="hint-loose" hidden>{{ canChange ? w.hintLoose : w.hintRead }}</p>
-    <p class="sr" aria-live="polite">{{ said }}</p>
     <office-toast ref="toast" />
   </main>
 </template>

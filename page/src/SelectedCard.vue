@@ -18,10 +18,10 @@ const emit = defineEmits<{ close: []; open: [] }>();
 const board = computed(() => props.plan.board.value!);
 const dates = computed(() => props.plan.datesNow(props.card));
 const type = computed(
-  () => board.value.types.find((t) => t.key === props.card.type)?.label
+  () => board.value.types.find((t) => t.key === props.card.type)?.label,
 );
 const column = computed(
-  () => board.value.columns.find((c) => c.id === props.card.columnId)?.name
+  () => board.value.columns.find((c) => c.id === props.card.columnId)?.name,
 );
 const refused = defineModel<boolean>("refused");
 const start = useTemplateRef("start");
@@ -52,12 +52,21 @@ defineExpose({ focus: () => panel.value?.focus() });
   >
     <header>
       <div>
-        <p class="muted small">{{ [type ?? w.card, column].filter(Boolean).join(" · ") }}</p>
+        <p class="muted small">
+          {{ [type ?? w.card, column].filter(Boolean).join(" · ") }}
+        </p>
         <h2 dir="auto">{{ card.title }}</h2>
         <p class="muted">{{ card.ownerName ?? w.none.person }}</p>
       </div>
-      <button type="button" class="icon" :aria-label="w.close" @click="emit('close')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      <button
+        type="button"
+        class="icon"
+        :aria-label="w.close"
+        @click="emit('close')"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
     </header>
     <div class="fields">
@@ -79,7 +88,9 @@ defineExpose({ focus: () => panel.value?.focus() });
     </div>
     <p v-if="refused" class="late small" role="alert">{{ w.startTooLate }}</p>
     <p
-      v-else-if="dates.start !== null && dates.due !== null && dates.start > dates.due"
+      v-else-if="
+        dates.start !== null && dates.due !== null && dates.start > dates.due
+      "
       class="small"
     >
       {{ w.startsAfter(short(dates.start, locale), short(dates.due, locale)) }}

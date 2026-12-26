@@ -21,7 +21,8 @@ function typed() {
 
 defineExpose({
   /** Shows the card's date again, when the one typed was refused. */
-  reset: () => (input.value!.value = props.day === null ? "" : isoOf(props.day)),
+  reset: () =>
+    (input.value!.value = props.day === null ? "" : isoOf(props.day)),
 });
 </script>
 

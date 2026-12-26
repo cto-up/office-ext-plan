@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { away, dayOf, firstOfWeek, isoOf, short, today, weekOf } from "../page/src/days";
+import {
+  away,
+  dayOf,
+  firstOfWeek,
+  isoOf,
+  short,
+  today,
+  weekOf,
+} from "../page/src/days";
 import { wordsFor } from "../page/src/i18n";
 import { MONTHS, pathOf, placeOf, WEEKS } from "../page/src/place";
 import {
@@ -20,11 +28,13 @@ import { board, card, task } from "./board";
 
 const { types } = board([]);
 const NOW = dayOf("2027-01-14");
-const entry = (c: ReturnType<typeof card>) => entryOf(c, datesOf(c, types), NOW)!;
-const d = (start: string | null, due: string | null) => ({
-  start: start && dayOf(start),
-  due: due && dayOf(due),
-}) as { start: number | null; due: number | null };
+const entry = (c: ReturnType<typeof card>) =>
+  entryOf(c, datesOf(c, types), NOW)!;
+const d = (start: string | null, due: string | null) =>
+  ({
+    start: start && dayOf(start),
+    due: due && dayOf(due),
+  }) as { start: number | null; due: number | null };
 
 describe("days", () => {
   it("counts the days of a month whose clock changes", () => {
@@ -52,15 +62,28 @@ describe("days", () => {
 
 describe("what a card is", () => {
   it("is a bar with a start and a due date, a mark without a start, nothing without a due date", () => {
-    expect(entry(task("a", "2027-01-20", "2027-02-01"))).toMatchObject(d("2027-01-20", "2027-02-01"));
-    expect(entry(card({ dueOn: "2027-02-01" }))).toMatchObject({ start: null, due: dayOf("2027-02-01") });
+    expect(entry(task("a", "2027-01-20", "2027-02-01"))).toMatchObject(
+      d("2027-01-20", "2027-02-01"),
+    );
+    expect(entry(card({ dueOn: "2027-02-01" }))).toMatchObject({
+      start: null,
+      due: dayOf("2027-02-01"),
+    });
     expect(entry(card())).toBeNull();
   });
   it("is a mark on its due date when its start is after it", () => {
-    expect(entry(task("a", "2027-02-10", "2027-02-01"))).toMatchObject({ start: null, backwards: true, due: dayOf("2027-02-01") });
+    expect(entry(task("a", "2027-02-10", "2027-02-01"))).toMatchObject({
+      start: null,
+      backwards: true,
+      due: dayOf("2027-02-01"),
+    });
   });
   it("does not use a start that its type hides", () => {
-    const bug = card({ type: "bug", dueOn: "2027-02-01", fields: { ctoup_plan_start: "2027-01-20" } });
+    const bug = card({
+      type: "bug",
+      dueOn: "2027-02-01",
+      fields: { ctoup_plan_start: "2027-01-20" },
+    });
     expect(entry(bug)).toMatchObject({ start: null, backwards: false });
   });
   it("is late from the day after its due date, never once done", () => {
@@ -87,8 +110,12 @@ describe("a move", () => {
     expect(movedBy(from, "due", -9)).toEqual(d("2027-01-20", "2027-01-20"));
   });
   it("gives a mark stretched to the left a start, and moves a mark alone", () => {
-    expect(movedBy(d(null, "2027-01-25"), "start", -3)).toEqual(d("2027-01-22", "2027-01-25"));
-    expect(movedBy(d(null, "2027-01-25"), "all", 3)).toEqual(d(null, "2027-01-28"));
+    expect(movedBy(d(null, "2027-01-25"), "start", -3)).toEqual(
+      d("2027-01-22", "2027-01-25"),
+    );
+    expect(movedBy(d(null, "2027-01-25"), "all", 3)).toEqual(
+      d(null, "2027-01-28"),
+    );
   });
   it("leaves a start after the due date alone, and never writes one", () => {
     const wrong = d("2027-02-10", "2027-02-01");
@@ -111,7 +138,10 @@ describe("a move", () => {
     expect(change).toEqual({
       id: c.id,
       was: { type: null, fields: { ctoup_plan_start: null } },
-      set: { type: "ctoup_plan_task", fields: { ctoup_plan_start: "2027-01-20" } },
+      set: {
+        type: "ctoup_plan_task",
+        fields: { ctoup_plan_start: "2027-01-20" },
+      },
     });
     expect(undoOf(change)).toEqual([
       {
@@ -127,19 +157,50 @@ describe("a move", () => {
 describe("groups", () => {
   const none = wordsFor("en").none;
   const cards = [
-    task("Pages", "2027-01-20", "2027-01-25", { ownerId: "b", ownerName: "Ben", tags: ["x", "y"], fields: { ctoup_plan_start: "2027-01-20", stream: "ads" } }),
-    card({ title: "Live", dueOn: "2027-01-19", ownerId: "a", ownerName: "Ana", type: "ctoup_plan_milestone", fields: { stream: "web" } }),
+    task("Pages", "2027-01-20", "2027-01-25", {
+      ownerId: "b",
+      ownerName: "Ben",
+      tags: ["x", "y"],
+      fields: { ctoup_plan_start: "2027-01-20", stream: "ads" },
+    }),
+    card({
+      title: "Live",
+      dueOn: "2027-01-19",
+      ownerId: "a",
+      ownerName: "Ana",
+      type: "ctoup_plan_milestone",
+      fields: { stream: "web" },
+    }),
     card({ title: "Loose", dueOn: "2027-01-18" }),
   ];
   const entries = cards.map(entry);
   const names = (by: string) =>
-    groupsOf(entries, by, board([]), none, "en").map((g) => [g.name, ...g.entries.map((e) => e.card.title)]);
+    groupsOf(entries, by, board([]), none, "en").map((g) => [
+      g.name,
+      ...g.entries.map((e) => e.card.title),
+    ]);
 
   it("is by person, by tag with a card in each of its own, by type, or by a choice of the board in its order", () => {
-    expect(names("person")).toEqual([["Ana", "Live"], ["Ben", "Pages"], ["Nobody yet", "Loose"]]);
-    expect(names("tag")).toEqual([["x", "Pages"], ["y", "Pages"], ["No tag", "Loose", "Live"]]);
-    expect(names("type")).toEqual([["Task", "Pages"], ["Milestone", "Live"], ["No type", "Loose"]]);
-    expect(names("field.stream")).toEqual([["Web", "Live"], ["Ads", "Pages"], ["Not said", "Loose"]]);
+    expect(names("person")).toEqual([
+      ["Ana", "Live"],
+      ["Ben", "Pages"],
+      ["Nobody yet", "Loose"],
+    ]);
+    expect(names("tag")).toEqual([
+      ["x", "Pages"],
+      ["y", "Pages"],
+      ["No tag", "Loose", "Live"],
+    ]);
+    expect(names("type")).toEqual([
+      ["Task", "Pages"],
+      ["Milestone", "Live"],
+      ["No type", "Loose"],
+    ]);
+    expect(names("field.stream")).toEqual([
+      ["Web", "Live"],
+      ["Ads", "Pages"],
+      ["Not said", "Loose"],
+    ]);
   });
   it("offers the board's own choice fields, not the extension's", () => {
     expect(choiceFields(board([])).map((f) => f.key)).toEqual(["stream"]);
@@ -148,36 +209,66 @@ describe("groups", () => {
     expect(isBy("field.ctoup_plan_impact", board([]))).toBe(false);
   });
   it("keeps the line of a card while it is moved", () => {
-    const [a, b] = [task("A", "2027-01-20", "2027-01-25"), task("B", "2027-01-22", "2027-01-25")];
-    const moved = entryOf(a, d("2027-03-01", "2027-03-06"), NOW, datesOf(a, types))!;
+    const [a, b] = [
+      task("A", "2027-01-20", "2027-01-25"),
+      task("B", "2027-01-22", "2027-01-25"),
+    ];
+    const moved = entryOf(
+      a,
+      d("2027-03-01", "2027-03-06"),
+      NOW,
+      datesOf(a, types),
+    )!;
     expect(
-      groupsOf([entry(b), moved], "tag", board([]), none, "en")[0]!.entries.map((e) => e.card.title)
+      groupsOf([entry(b), moved], "tag", board([]), none, "en")[0]!.entries.map(
+        (e) => e.card.title,
+      ),
     ).toEqual(["A", "B"]);
   });
   it("finds the next milestone that is not done", () => {
-    const m = (title: string, dueOn: string, status = "TODO") => entry(card({ title, dueOn, status, type: "ctoup_plan_milestone" }));
-    const list: Entry[] = [m("Later", "2027-03-01"), m("Past", "2027-01-01"), m("Done", "2027-01-15", "DONE"), m("Next", "2027-02-05")];
+    const m = (title: string, dueOn: string, status = "TODO") =>
+      entry(card({ title, dueOn, status, type: "ctoup_plan_milestone" }));
+    const list: Entry[] = [
+      m("Later", "2027-03-01"),
+      m("Past", "2027-01-01"),
+      m("Done", "2027-01-15", "DONE"),
+      m("Next", "2027-02-05"),
+    ];
     expect(nextMilestone(list, NOW)?.card.title).toBe("Next");
   });
 });
 
 describe("the calendar and the address", () => {
   it("holds every card and today, and not a year typed wrong", () => {
-    const r = rangeOf([entry(card({ dueOn: "2026-10-01" })), entry(card({ dueOn: "2207-01-01" }))], NOW, 70);
+    const r = rangeOf(
+      [
+        entry(card({ dueOn: "2026-10-01" })),
+        entry(card({ dueOn: "2207-01-01" })),
+      ],
+      NOW,
+      70,
+    );
     expect(r.from).toBeLessThan(dayOf("2026-10-01"));
     expect(r.to - r.from).toBeLessThan(6 * 366);
   });
   it("keeps the grouping in the address, and reads one it does not know", () => {
-    expect(pathOf({ by: "person", days: WEEKS })).toBe("");
-    expect(pathOf({ by: "field.stream", days: MONTHS })).toBe("by=field.stream/show=months");
-    expect(placeOf("by=field.stream/show=months")).toEqual({ by: "field.stream", days: MONTHS });
-    expect(placeOf("")).toEqual({ by: "person", days: WEEKS });
-    expect(placeOf("what/ever")).toEqual({ by: "person", days: WEEKS });
+    expect(pathOf({ plan: "", by: "person", days: WEEKS })).toBe("");
+    expect(pathOf({ plan: "p1", by: "person", days: WEEKS })).toBe("p1");
+    const place = { plan: "all", by: "field.stream", days: MONTHS };
+    expect(pathOf(place)).toBe("all/by=field.stream/show=months");
+    expect(placeOf("all/by=field.stream/show=months")).toEqual(place);
+    expect(placeOf("by=tag")).toEqual({ plan: "", by: "tag", days: WEEKS });
+    expect(placeOf("")).toEqual({ plan: "", by: "person", days: WEEKS });
   });
 });
 
 it("has the same words in French", () => {
   const shape = (o: object): unknown =>
-    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "object" ? shape(v) : typeof v]));
+    Object.fromEntries(
+      Object.entries(o).map(([k, v]) => [
+        k,
+        typeof v === "object" ? shape(v) : typeof v,
+      ]),
+    );
   expect(shape(wordsFor("fr-FR"))).toEqual(shape(wordsFor("en-US")));
 });

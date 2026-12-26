@@ -8,9 +8,12 @@ import type {
 import { short } from "./days";
 import type { Words } from "./i18n";
 import { changeOf, datesOf, undoOf, type Dates } from "./plan";
+import { MAX_TAGS } from "./plans";
 
 /** Somebody who holds an arrow key makes one change, not thirty. */
 const PAUSE_MS = 600;
+/** The most Office takes in one call. */
+const A_CALL = 50;
 
 type Say = (sentence: string, undo?: () => void) => void;
 
@@ -34,7 +37,9 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
 
   /** News that come while the board is read are newer than what it answers. */
   let early: Parameters<Parameters<OfficeApp["onCards"]>[0]>[0] | null = null;
-  const stop = app.onCards((news) => (early ? early.push(...news) : take(news)));
+  const stop = app.onCards((news) =>
+    early ? early.push(...news) : take(news),
+  );
 
   function take(news: NonNullable<typeof early>) {
     for (const c of news) {
@@ -88,7 +93,7 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     clearTimeout(pauses.get(id));
     pauses.set(
       id,
-      setTimeout(() => void save(id), PAUSE_MS)
+      setTimeout(() => void save(id), PAUSE_MS),
     );
   }
 
@@ -118,16 +123,20 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
   async function send(
     changes: AppCardChange[],
     from: AppCard,
-    back: (() => void) | undefined
+    back: (() => void) | undefined,
   ) {
     try {
       const answers = await app.changeCards(changes);
-      for (const { card } of answers)
-        if (card) cards.value.set(card.id, card);
+      for (const { card } of answers) if (card) cards.value.set(card.id, card);
       triggerRef(cards);
       const refused = answers.find((a) => a.code);
       if (refused?.code === "changed_since" && refused.card)
-        say(w.meanwhile(refused.card.title, inWords(datesOf(refused.card, types.value))));
+        say(
+          w.meanwhile(
+            refused.card.title,
+            inWords(datesOf(refused.card, types.value)),
+          ),
+        );
       else if (refused) say(refused.message ?? w.failed);
       else if (!back) say(w.undone(from.title));
       else {
@@ -139,6 +148,57 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     } catch (e) {
       say((e as Error).message || w.failed);
     }
+  }
+
+  /** Puts a tag on cards, or takes it off, 50 a call. Answers why for each
+   * that was not changed. */
+  async function retag(
+    ids: string[],
+    { add, remove }: { add?: string; remove?: string },
+  ): Promise<{ title: string; why: string }[]> {
+    const refused: { title: string; why: string }[] = [];
+    const changeFor = (card: AppCard): AppCardChange[] => {
+      const tags = card.tags.filter((t) => t !== remove && t !== add);
+      if (add) tags.push(add);
+      const same =
+        tags.length === card.tags.length &&
+        tags.every((t) => card.tags.includes(t));
+      return same
+        ? []
+        : [{ id: card.id, was: { tags: card.tags }, set: { tags } }];
+    };
+    const tell = (id: string, why: string) =>
+      refused.push({ title: cards.value.get(id)?.title ?? "", why });
+    let left = ids.flatMap((id) => {
+      const card = cards.value.get(id);
+      return card ? [card] : [];
+    });
+    // Somebody else's tag, put on meanwhile, is kept: once more, on top of it.
+    for (let again = true; left.length; again = false) {
+      const moved: AppCard[] = [];
+      const changes = left.flatMap(changeFor).filter(({ id, set }) => {
+        const fits = set.tags!.length <= MAX_TAGS || !add;
+        if (!fits) tell(id, w.tagsFull(MAX_TAGS));
+        return fits;
+      });
+      for (let i = 0; i < changes.length; i += A_CALL) {
+        const some = changes.slice(i, i + A_CALL);
+        try {
+          for (const { id, card, code, message } of await app.changeCards(
+            some,
+          )) {
+            if (card) cards.value.set(id, card);
+            if (code === "changed_since" && card && again) moved.push(card);
+            else if (code) tell(id, message ?? w.failed);
+          }
+        } catch (e) {
+          for (const { id } of some) tell(id, (e as Error).message || w.failed);
+        }
+      }
+      triggerRef(cards);
+      left = moved;
+    }
+    return refused;
   }
 
   const inWords = ({ start, due }: Dates): string => {
@@ -161,6 +221,7 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     draftThenSave,
     save,
     forget,
+    retag,
     datesNow,
     inWords,
   };

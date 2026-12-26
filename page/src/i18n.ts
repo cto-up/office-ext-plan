@@ -27,10 +27,13 @@ const en = {
   timeline: "Timeline",
   noDate: (n: number) => `No due date yet: ${n}`,
   noDateHint: "Drag one onto a day, or select it and type a date.",
-  empty: "No card has a due date yet. Drag one from below onto a day, or select it and type a date.",
-  noCard: "This team's board has no card yet. Add one, and it is on the board too.",
+  empty:
+    "No card has a due date yet. Drag one from below onto a day, or select it and type a date.",
+  noCard:
+    "This team's board has no card yet. Add one, and it is on the board too.",
   readOnly: "You can look at this plan, not change it.",
-  truncated: "This board has more than 5,000 cards. You see the 5,000 changed last.",
+  truncated:
+    "This board has more than 5,000 cards. You see the 5,000 changed last.",
   loading: "Loading the cards…",
   failed: "The cards could not be read.",
   retry: "Try again",
@@ -57,6 +60,92 @@ const en = {
   undone: (title: string) => `${title} is as it was`,
   meanwhile: (title: string, dates: string) =>
     `Somebody changed “${title}” meanwhile: it is now ${dates}. Your change was not saved.`,
+  when: { late: "Late", now: "Now", next: "Next", later: "Later" },
+  wasDue: (day: string, late: string) => `Was due ${day}, ${late}`,
+  dueOn: (day: string) => `Due ${day}`,
+  until: (day: string) => `Until ${day}`,
+  newDue: "New due date",
+  quick: {
+    tomorrow: (day: string) => `Tomorrow, ${day}`,
+    monday: (day: string) => `Monday, ${day}`,
+    week: (day: string) => `In a week, ${day}`,
+  },
+  otherDay: "Another day",
+  chooseDay: "Choose a day",
+  moveTo: (day: string) => `Move to ${day}`,
+  clash: (who: string, title: string, day: string) =>
+    `${who} starts “${title}” on ${day}, before this date.`,
+  plans: "Plans",
+  allPlans: "All plans",
+  everyCard: "Every card",
+  underWay: (n: number) =>
+    n === 1 ? "1 plan under way" : `${n} plans under way`,
+  finishedPlans: (n: number) =>
+    n === 1 ? "1 finished plan" : `${n} finished plans`,
+  newPlan: "New plan",
+  otherPlan: "Choose another plan",
+  morePlan: "More for this plan",
+  noPlan:
+    "Working on several projects? A plan is some of these cards, with a name.",
+  planGone: "This plan is no longer there. Here are the others.",
+  planEmpty: "This plan has no card yet. Add one, or pick some from the board.",
+  noDateYet: "No date yet",
+  starts: (day: string) => `starts ${day}`,
+  oneLate: "1 card is late",
+  someLate: (n: number) => `${n} cards are late`,
+  inPlan: (title: string, late: string, plan: string) =>
+    `${title}, ${late}, in ${plan}`,
+  name: "Name",
+  startWith: "Start with",
+  fromBoard: "Cards from our board",
+  fromBoardHint: "Pick those that belong",
+  fromNothing: "An empty plan",
+  fromNothingHint: "Add cards as you go",
+  find: "Find by word, tag or person",
+  noneFound: "No card has these words.",
+  noDue: "No date",
+  moreCards: (n: number) => `${n} more: type a word to find them.`,
+  tagSays: (tag: string) =>
+    `The cards stay on your board, with the tag ${tag}. A card can be in several plans.`,
+  tagUsed: (n: number, tag: string) =>
+    n === 1
+      ? `1 card already has the tag ${tag}.`
+      : `${n} cards already have the tag ${tag}.`,
+  takeIn: (n: number) => (n === 1 ? "Take it in" : `Take these ${n} in`),
+  useOther: (tag: string) => `Use the tag ${tag}`,
+  create: "Create an empty plan",
+  createWith: (n: number) =>
+    n === 1 ? "Create with 1 card" : `Create with ${n} cards`,
+  cancel: "Cancel",
+  nameNeeded: "Give the plan a name.",
+  nameTooLong: (n: number, max: number) =>
+    `The name has ${n} characters; the limit is ${max}. Shorten it.`,
+  tooManyPlans: (max: number) =>
+    `Your team has ${max} plans, the most it can have, finished ones included. Delete one first.`,
+  tagTaken: (name: string, tag: string, first: string) =>
+    `“${name}” was not kept: “${first}” was made a moment before, with the same tag, ${tag}. Use that one, or choose another name.`,
+  notAdded: (cards: { title: string; why: string }[]) =>
+    `Not added: ${cards.map((c) => `“${c.title}” (${c.why})`).join(", ")}`,
+  tagKept: (cards: { title: string; why: string }[]) =>
+    `The tag is still on ${cards.map((c) => `“${c.title}” (${c.why})`).join(", ")}`,
+  tagsFull: (max: number) => `it has ${max} tags already`,
+  pick: "Add cards from the board",
+  addSome: (n: number) => (n === 1 ? "Add 1 card" : `Add ${n} cards`),
+  rename: "Rename",
+  renameHint: (tag: string) => `Its cards keep the tag ${tag}.`,
+  save: "Save",
+  finish: "Mark as finished",
+  reopen: "Open again",
+  finished: (name: string) => `${name} is finished`,
+  reopened: (name: string) => `${name} is open again`,
+  remove: "Delete the plan",
+  removeAsk: (name: string) => `Delete “${name}”?`,
+  removeSays: (n: number) =>
+    n === 1
+      ? "Its card stays on the board."
+      : `Its ${n} cards stay on the board.`,
+  removeTag: (tag: string) => `Take the tag ${tag} off them too`,
+  deleted: (name: string) => `“${name}” is deleted.`,
   gone: "This card is no longer on the board.",
 };
 const fr: typeof en = {
@@ -86,15 +175,24 @@ const fr: typeof en = {
   },
   timeline: "Frise",
   noDate: (n) => `Sans échéance : ${n}`,
-  noDateHint: "Glissez-en une sur un jour, ou sélectionnez-la et saisissez une date.",
-  empty: "Aucune carte n'a encore d'échéance. Glissez-en une sur un jour, ou sélectionnez-la et saisissez une date.",
-  noCard: "Le tableau de cette équipe n'a pas encore de carte. Ajoutez-en une : elle sera aussi sur le tableau.",
+  noDateHint:
+    "Glissez-en une sur un jour, ou sélectionnez-la et saisissez une date.",
+  empty:
+    "Aucune carte n'a encore d'échéance. Glissez-en une sur un jour, ou sélectionnez-la et saisissez une date.",
+  noCard:
+    "Le tableau de cette équipe n'a pas encore de carte. Ajoutez-en une : elle sera aussi sur le tableau.",
   readOnly: "Vous pouvez voir ce plan, pas le modifier.",
-  truncated: "Ce tableau a plus de 5 000 cartes. Vous voyez les 5 000 modifiées en dernier.",
+  truncated:
+    "Ce tableau a plus de 5 000 cartes. Vous voyez les 5 000 modifiées en dernier.",
   loading: "Chargement des cartes…",
   failed: "Les cartes n'ont pas pu être lues.",
   retry: "Réessayer",
-  looks: { todo: "À faire", doing: "En cours", done: "Terminé", late: "En retard" },
+  looks: {
+    todo: "À faire",
+    doing: "En cours",
+    done: "Terminé",
+    late: "En retard",
+  },
   key: "Ce que disent les couleurs",
   card: "Carte",
   start: "Début",
@@ -110,13 +208,106 @@ const fr: typeof en = {
   becomes: "Avec un début, cette carte devient une Tâche.",
   hint: "Gauche et Droite la déplacent d'un jour, avec Maj seulement son échéance. Haut et Bas vont à une autre carte. Entrée ouvre ses dates.",
   hintRead: "Haut et Bas vont à une autre carte. Entrée ouvre ses dates.",
-  hintLoose: "Glissez-la sur un jour, ou appuyez sur Entrée pour saisir une date.",
+  hintLoose:
+    "Glissez-la sur un jour, ou appuyez sur Entrée pour saisir une date.",
   moved: (title, dates) => `${title} : ${dates}`,
   nowTask: (title, dates) => `C'est maintenant une Tâche. ${title} : ${dates}`,
   noDueDate: "sans échéance",
   undone: (title) => `${title} est comme avant`,
   meanwhile: (title, dates) =>
     `Quelqu'un a modifié « ${title} » entre-temps : ${dates} maintenant. Votre modification n'a pas été enregistrée.`,
+  when: {
+    late: "En retard",
+    now: "Maintenant",
+    next: "Ensuite",
+    later: "Plus tard",
+  },
+  wasDue: (day, late) => `Échéance le ${day}, ${late}`,
+  dueOn: (day) => `Échéance le ${day}`,
+  until: (day) => `Jusqu'au ${day}`,
+  newDue: "Nouvelle échéance",
+  quick: {
+    tomorrow: (day) => `Demain, ${day}`,
+    monday: (day) => `Lundi, ${day}`,
+    week: (day) => `Dans une semaine, ${day}`,
+  },
+  otherDay: "Un autre jour",
+  chooseDay: "Choisissez un jour",
+  moveTo: (day) => `Déplacer au ${day}`,
+  clash: (who, title, day) =>
+    `${who} commence « ${title} » le ${day}, avant cette date.`,
+  plans: "Plans",
+  allPlans: "Tous les plans",
+  everyCard: "Toutes les cartes",
+  underWay: (n) => (n < 2 ? `${n} plan en cours` : `${n} plans en cours`),
+  finishedPlans: (n) => (n < 2 ? `${n} plan terminé` : `${n} plans terminés`),
+  newPlan: "Nouveau plan",
+  otherPlan: "Choisir un autre plan",
+  morePlan: "Plus d'actions pour ce plan",
+  noPlan:
+    "Plusieurs projets en cours ? Un plan est une partie de ces cartes, avec un nom.",
+  planGone: "Ce plan n'existe plus. Voici les autres.",
+  planEmpty:
+    "Ce plan n'a pas encore de carte. Ajoutez-en une, ou choisissez-en sur le tableau.",
+  noDateYet: "Pas encore de date",
+  starts: (day) => `commence le ${day}`,
+  oneLate: "1 carte est en retard",
+  someLate: (n) => `${n} cartes sont en retard`,
+  inPlan: (title, late, plan) => `${title}, ${late}, dans ${plan}`,
+  name: "Nom",
+  startWith: "Commencer avec",
+  fromBoard: "Des cartes de notre tableau",
+  fromBoardHint: "Choisissez celles qui en font partie",
+  fromNothing: "Un plan vide",
+  fromNothingHint: "Ajoutez des cartes au fur et à mesure",
+  find: "Chercher par mot, étiquette ou personne",
+  noneFound: "Aucune carte ne contient ces mots.",
+  noDue: "Sans date",
+  moreCards: (n) => `${n} de plus : saisissez un mot pour les trouver.`,
+  tagSays: (tag) =>
+    `Les cartes restent sur votre tableau, avec l'étiquette ${tag}. Une carte peut être dans plusieurs plans.`,
+  tagUsed: (n, tag) =>
+    n === 1
+      ? `1 carte a déjà l'étiquette ${tag}.`
+      : `${n} cartes ont déjà l'étiquette ${tag}.`,
+  takeIn: (n) =>
+    n === 1
+      ? "La prendre dans le plan"
+      : `Prendre ces ${n} cartes dans le plan`,
+  useOther: (tag) => `Utiliser l'étiquette ${tag}`,
+  create: "Créer un plan vide",
+  createWith: (n) =>
+    n === 1 ? "Créer avec 1 carte" : `Créer avec ${n} cartes`,
+  cancel: "Annuler",
+  nameNeeded: "Donnez un nom au plan.",
+  nameTooLong: (n, max) =>
+    `Le nom a ${n} caractères ; la limite est de ${max}. Raccourcissez-le.`,
+  tooManyPlans: (max) =>
+    `Votre équipe a ${max} plans, le maximum, plans terminés compris. Supprimez-en un d'abord.`,
+  tagTaken: (name, tag, first) =>
+    `« ${name} » n'a pas été gardé : « ${first} » a été créé juste avant, avec la même étiquette, ${tag}. Utilisez celui-ci, ou choisissez un autre nom.`,
+  notAdded: (cards) =>
+    `Pas ajouté : ${cards.map((c) => `« ${c.title} » (${c.why})`).join(", ")}`,
+  tagKept: (cards) =>
+    `L'étiquette est encore sur ${cards.map((c) => `« ${c.title} » (${c.why})`).join(", ")}`,
+  tagsFull: (max) => `elle a déjà ${max} étiquettes`,
+  pick: "Ajouter des cartes du tableau",
+  addSome: (n) => (n === 1 ? "Ajouter 1 carte" : `Ajouter ${n} cartes`),
+  rename: "Renommer",
+  renameHint: (tag) => `Ses cartes gardent l'étiquette ${tag}.`,
+  save: "Enregistrer",
+  finish: "Marquer comme terminé",
+  reopen: "Rouvrir",
+  finished: (name) => `${name} est terminé`,
+  reopened: (name) => `${name} est rouvert`,
+  remove: "Supprimer le plan",
+  removeAsk: (name) => `Supprimer « ${name} » ?`,
+  removeSays: (n) =>
+    n === 1
+      ? "Sa carte reste sur le tableau."
+      : `Ses ${n} cartes restent sur le tableau.`,
+  removeTag: (tag) => `Retirer aussi l'étiquette ${tag} de ces cartes`,
+  deleted: (name) => `« ${name} » est supprimé.`,
   gone: "Cette carte n'est plus sur le tableau.",
 };
 

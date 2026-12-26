@@ -22,7 +22,10 @@ export function card(over: Partial<AppCard> & { id?: string } = {}): AppCard {
   };
 }
 
-export const board = (cards: AppCard[], over: Partial<AppBoard> = {}): AppBoard => ({
+export const board = (
+  cards: AppCard[],
+  over: Partial<AppBoard> = {},
+): AppBoard => ({
   columns: [
     { id: "todo", name: "To do", kind: "TODO", position: 1 },
     { id: "doing", name: "In progress", kind: "IN_PROGRESS", position: 2 },
@@ -30,13 +33,33 @@ export const board = (cards: AppCard[], over: Partial<AppBoard> = {}): AppBoard 
   ],
   types: [
     { key: "bug", label: "Bug", icon: "x", fields: [] },
-    { key: "ctoup_plan_task", label: "Task", icon: "list-checks", fields: ["ctoup_plan_start"] },
-    { key: "ctoup_plan_milestone", label: "Milestone", icon: "star", fields: [] },
-    { key: "ctoup_plan_risk", label: "Risk", icon: "scale", fields: ["ctoup_plan_impact"] },
+    {
+      key: "ctoup_plan_task",
+      label: "Task",
+      icon: "list-checks",
+      fields: ["ctoup_plan_start"],
+    },
+    {
+      key: "ctoup_plan_milestone",
+      label: "Milestone",
+      icon: "star",
+      fields: [],
+    },
+    {
+      key: "ctoup_plan_risk",
+      label: "Risk",
+      icon: "scale",
+      fields: ["ctoup_plan_impact"],
+    },
   ],
   fields: [
     { key: "ctoup_plan_start", label: "Start", kind: "date", choices: [] },
-    { key: "ctoup_plan_impact", label: "Impact", kind: "choice", choices: [{ key: "low", label: "Low" }] },
+    {
+      key: "ctoup_plan_impact",
+      label: "Impact",
+      kind: "choice",
+      choices: [{ key: "low", label: "Low" }],
+    },
     {
       key: "stream",
       label: "Workstream",
@@ -53,5 +76,16 @@ export const board = (cards: AppCard[], over: Partial<AppBoard> = {}): AppBoard 
   ...over,
 });
 
-export const task = (title: string, start: string, dueOn: string, over: Partial<AppCard> = {}) =>
-  card({ title, dueOn, type: "ctoup_plan_task", fields: { ctoup_plan_start: start }, ...over });
+export const task = (
+  title: string,
+  start: string,
+  dueOn: string,
+  over: Partial<AppCard> = {},
+) =>
+  card({
+    title,
+    dueOn,
+    type: "ctoup_plan_task",
+    fields: { ctoup_plan_start: start },
+    ...over,
+  });

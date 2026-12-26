@@ -38,8 +38,7 @@ const showsStart = (card: AppCard, types: AppCardType[]): boolean =>
 
 /** A card without a type may take a start: it becomes a Task. */
 export const mayStart = (card: AppCard, types: AppCardType[]): boolean =>
-  showsStart(card, types) ||
-  (!card.type && types.some((t) => t.key === TASK));
+  showsStart(card, types) || (!card.type && types.some((t) => t.key === TASK));
 
 export function datesOf(card: AppCard, types: AppCardType[]): Dates {
   const start = card.fields[START];
@@ -60,7 +59,7 @@ export function entryOf(
   card: AppCard,
   { start, due }: Dates,
   today: number,
-  saved: Dates = { start, due }
+  saved: Dates = { start, due },
 ): Entry | null {
   if (due === null) return null;
   const backwards = start !== null && start > due;
@@ -96,7 +95,7 @@ export function movedBy({ start, due }: Dates, edge: Edge, n: number): Dates {
 export function changeOf(
   card: AppCard,
   types: AppCardType[],
-  to: Dates
+  to: Dates,
 ): AppCardChange | null {
   const now = datesOf(card, types);
   const was: AppCardValues = {};
@@ -159,7 +158,7 @@ export function groupsOf(
   by: By,
   board: AppBoard,
   none: NoneWords,
-  locale: string
+  locale: string,
 ): Group[] {
   const field = by.startsWith("field.") ? by.slice(6) : "";
   const known: { key: string; name: string }[] =
@@ -167,7 +166,7 @@ export function groupsOf(
       ? board.types.map((t) => ({ key: t.key, name: t.label }))
       : field
         ? (board.fields.find((f) => f.key === field)?.choices ?? []).map(
-            (c) => ({ key: c.key, name: c.label })
+            (c) => ({ key: c.key, name: c.label }),
           )
         : [];
   const valuesOf = (c: AppCard): { key: string; name: string }[] => {
@@ -202,7 +201,7 @@ export function groupsOf(
       (a, b) =>
         a.order - b.order ||
         a.card.title.localeCompare(b.card.title, locale) ||
-        a.card.id.localeCompare(b.card.id)
+        a.card.id.localeCompare(b.card.id),
     );
   return [...groups.values()].sort((a, b) => {
     const pa = place(a);
@@ -215,7 +214,7 @@ export function groupsOf(
 export const nextMilestone = (entries: Entry[], today: number) =>
   entries
     .filter(
-      (e) => e.card.type === MILESTONE && !isDone(e.card) && e.due >= today
+      (e) => e.card.type === MILESTONE && !isDone(e.card) && e.due >= today,
     )
     .sort((a, b) => a.due - b.due)[0];
 

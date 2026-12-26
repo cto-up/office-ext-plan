@@ -1,5 +1,12 @@
 import { flushPromises } from "@vue/test-utils";
-import type { AppBoard, AppCard, AppCardChange, AppCardChanged, AppCardGone, OfficeApp } from "office-app-sdk";
+import type {
+  AppBoard,
+  AppCard,
+  AppCardChange,
+  AppCardChanged,
+  AppCardGone,
+  OfficeApp,
+} from "office-app-sdk";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useCards } from "../page/src/cards";
 import { dayOf } from "../page/src/days";
@@ -14,13 +21,19 @@ function office(cards: AppCard[], over: Partial<AppBoard> = {}) {
   let hear: (news: (AppCard | AppCardGone)[]) => void = () => {};
   const held = new Map(cards.map((c) => [c.id, c]));
   const changes: AppCardChange[][] = [];
-  const answer = vi.fn(async (sent: AppCardChange[]): Promise<AppCardChanged[]> =>
-    sent.map(({ id, set }) => {
-      const c = held.get(id)!;
-      const now = { ...c, ...set, fields: { ...c.fields, ...set.fields }, version: c.version + 1 } as AppCard;
-      held.set(id, now);
-      return { id, card: now };
-    })
+  const answer = vi.fn(
+    async (sent: AppCardChange[]): Promise<AppCardChanged[]> =>
+      sent.map(({ id, set }) => {
+        const c = held.get(id)!;
+        const now = {
+          ...c,
+          ...set,
+          fields: { ...c.fields, ...set.fields },
+          version: c.version + 1,
+        } as AppCard;
+        held.set(id, now);
+        return { id, card: now };
+      }),
   );
   const said: { sentence: string; undo?: () => void }[] = [];
   const read = vi.fn(async () => board(cards, over));
@@ -29,14 +42,27 @@ function office(cards: AppCard[], over: Partial<AppBoard> = {}) {
       context: { locale: "en-GB" },
       board: read,
       onCards: (fn: typeof hear) => ((hear = fn), () => {}),
-      changeCards: (sent: AppCardChange[]) => (changes.push(sent), answer(sent)),
+      changeCards: (sent: AppCardChange[]) => (
+        changes.push(sent),
+        answer(sent)
+      ),
     } as unknown as OfficeApp,
     w,
-    (sentence, undo) => said.push({ sentence, undo })
+    (sentence, undo) => said.push({ sentence, undo }),
   );
-  return { plan, changes, said, answer, read, news: (n: (AppCard | AppCardGone)[]) => hear(n) };
+  return {
+    plan,
+    changes,
+    said,
+    answer,
+    read,
+    news: (n: (AppCard | AppCardGone)[]) => hear(n),
+  };
 }
-const at = (start: string | null, due: string) => ({ start: start ? dayOf(start) : null, due: dayOf(due) });
+const at = (start: string | null, due: string) => ({
+  start: start ? dayOf(start) : null,
+  due: dayOf(due),
+});
 const pages = () => task("Pages", "2027-01-20", "2027-01-25");
 
 it("saves arrow keys pressed in a row as one change, and gives it back", async () => {
@@ -49,18 +75,31 @@ it("saves arrow keys pressed in a row as one change, and gives it back", async (
   expect(o.changes).toEqual([]);
   await vi.runAllTimersAsync();
   expect(o.changes).toEqual([
-    [{
-      id: c.id,
-      was: { dueOn: "2027-01-25", fields: { ctoup_plan_start: "2027-01-20" } },
-      set: { dueOn: "2027-01-27", fields: { ctoup_plan_start: "2027-01-22" } },
-    }],
+    [
+      {
+        id: c.id,
+        was: {
+          dueOn: "2027-01-25",
+          fields: { ctoup_plan_start: "2027-01-20" },
+        },
+        set: {
+          dueOn: "2027-01-27",
+          fields: { ctoup_plan_start: "2027-01-22" },
+        },
+      },
+    ],
   ]);
-  expect(o.said.at(-1)!.sentence).toMatch(/^Pages: 22 Jan( 2027)? to 27 Jan( 2027)?$/);
+  expect(o.said.at(-1)!.sentence).toMatch(
+    /^Pages: 22 Jan( 2027)? to 27 Jan( 2027)?$/,
+  );
 
   o.said.at(-1)!.undo!();
   await flushPromises();
   expect(o.changes[1]![0]!.set).toEqual(o.changes[0]![0]!.was);
-  expect(o.said.at(-1)).toEqual({ sentence: "Pages is as it was", undo: undefined });
+  expect(o.said.at(-1)).toEqual({
+    sentence: "Pages is as it was",
+    undo: undefined,
+  });
   expect(o.plan.drafts.value.size).toBe(0);
 });
 
@@ -71,12 +110,18 @@ it("sends what the person saw, and says who won, when somebody moved the card me
   o.plan.draft(c.id, at("2027-01-20", "2027-01-30"));
   const theirs = { ...c, dueOn: "2027-02-05", version: 2 };
   o.news([theirs]);
-  o.answer.mockResolvedValueOnce([{ id: c.id, card: theirs, code: "changed_since", message: "x" }]);
+  o.answer.mockResolvedValueOnce([
+    { id: c.id, card: theirs, code: "changed_since", message: "x" },
+  ]);
   await o.plan.save(c.id);
   expect(o.changes[0]![0]!.was).toEqual({ dueOn: "2027-01-25" });
-  expect(o.said.at(-1)!.sentence).toMatch(/^Somebody changed “Pages” meanwhile: it is now 20 Jan.* to 5 Feb.* Your change was not saved\.$/);
+  expect(o.said.at(-1)!.sentence).toMatch(
+    /^Somebody changed “Pages” meanwhile: it is now 20 Jan.* to 5 Feb.* Your change was not saved\.$/,
+  );
   expect(o.said.at(-1)!.undo).toBeUndefined();
-  expect(o.plan.datesNow(o.plan.cards.value.get(c.id)!)).toEqual(at("2027-01-20", "2027-02-05"));
+  expect(o.plan.datesNow(o.plan.cards.value.get(c.id)!)).toEqual(
+    at("2027-01-20", "2027-02-05"),
+  );
 });
 
 it("saves dates given while the last ones are being saved, after them", async () => {

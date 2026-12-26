@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import type { AppCard } from "office-app-sdk";
 import type { Cards } from "./cards";
 import FaceOf from "./FaceOf.vue";
@@ -68,7 +75,9 @@ watch([next, drag], ([to]) => {
   if (drag.value || (to.from === from && to.to === range.value.to)) return;
   range.value = to;
   if (to.from !== from)
-    void nextTick(() => (box.value!.scrollLeft += (from - to.from) * dayPx.value));
+    void nextTick(
+      () => (box.value!.scrollLeft += (from - to.from) * dayPx.value),
+    );
 });
 watch(dayPx, (px, was) => {
   const at = box.value!.scrollLeft / was;
@@ -134,7 +143,7 @@ const lines = computed(() =>
   props.groups.map((g) => ({
     ...g,
     rows: g.entries.map((e) => rowOf(g.key, e)),
-  }))
+  })),
 );
 
 function labelOf({ card, e }: Row): string {
@@ -150,7 +159,7 @@ function labelOf({ card, e }: Row): string {
     e.backwards
       ? props.w.startsAfter(
           short(dates.start!, props.locale),
-          short(dates.due!, props.locale)
+          short(dates.due!, props.locale),
         )
       : "",
   ]
@@ -169,7 +178,8 @@ function down(e: PointerEvent) {
   skipClick = false;
   const target = e.target as HTMLElement;
   const id = target.closest<HTMLElement>("[data-id]")?.dataset.id;
-  if (id && e.button === 0) begin(e, id, (target.dataset.edge as Edge) ?? "all");
+  if (id && e.button === 0)
+    begin(e, id, (target.dataset.edge as Edge) ?? "all");
 }
 
 function begin(e: PointerEvent, id: string, edge: Edge) {
@@ -248,8 +258,8 @@ function stop() {
 }
 
 function click(e: MouseEvent) {
-  const id = (e.target as HTMLElement).closest<HTMLElement>("[data-id]")?.dataset
-    .id;
+  const id = (e.target as HTMLElement).closest<HTMLElement>("[data-id]")
+    ?.dataset.id;
   if (id && !skipClick) emit("select", id, e.detail === 0);
   skipClick = false;
 }
@@ -258,9 +268,11 @@ function click(e: MouseEvent) {
 
 /** The one card that Tab reaches; Up and Down go to the others. */
 const held = ref("");
-const keys = computed(() => lines.value.flatMap((g) => g.rows.map((r) => r.key)));
+const keys = computed(() =>
+  lines.value.flatMap((g) => g.rows.map((r) => r.key)),
+);
 const stop1 = computed(() =>
-  keys.value.includes(held.value) ? held.value : keys.value[0]
+  keys.value.includes(held.value) ? held.value : keys.value[0],
 );
 const buttonOf = (key: string) =>
   box.value?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
@@ -273,7 +285,9 @@ function focused(e: FocusEvent) {
 function key(e: KeyboardEvent) {
   const { key: at, id } = (e.target as HTMLElement).dataset;
   if (!at || !id) return;
-  const goes = { ArrowUp: -1, ArrowDown: 1, Home: -Infinity, End: Infinity }[e.key];
+  const goes = { ArrowUp: -1, ArrowDown: 1, Home: -Infinity, End: Infinity }[
+    e.key
+  ];
   if (goes !== undefined) {
     e.preventDefault();
     const to = between(keys.value.indexOf(at) + goes, 0, keys.value.length - 1);
@@ -281,7 +295,8 @@ function key(e: KeyboardEvent) {
   }
   const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   const card = props.plan.cards.value.get(id);
-  if (!n || !card || !canChange.value || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!n || !card || !canChange.value || e.altKey || e.ctrlKey || e.metaKey)
+    return;
   e.preventDefault();
   const to = movedBy(props.plan.datesNow(card), e.shiftKey ? "due" : "all", n);
   props.plan.draftThenSave(id, to);
@@ -294,12 +309,13 @@ watch(
   () => {
     const at = document.activeElement as HTMLElement | null;
     const key = box.value?.contains(at) ? at?.dataset.key : undefined;
-    if (key) void nextTick(() => {
-      const button = buttonOf(key);
-      if (button && button !== document.activeElement) button.focus();
-    });
+    if (key)
+      void nextTick(() => {
+        const button = buttonOf(key);
+        if (button && button !== document.activeElement) button.focus();
+      });
   },
-  { flush: "pre" }
+  { flush: "pre" },
 );
 
 // ---- What shows -----------------------------------------------------------
@@ -336,7 +352,9 @@ defineExpose({
   toDay,
   reveal,
   focusCard: (id: string) =>
-    box.value?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus(),
+    box.value
+      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)
+      ?.focus(),
   /** Whether the click that follows ends a drag. */
   dragged: () => skipClick,
 });
@@ -364,9 +382,11 @@ defineExpose({
           :style="{ left: `${NAMES + x(t.d)}px` }"
           >{{ t.name }}</span
         >
-        <span class="now" :style="{ left: `${NAMES + x(now) + dayPx / 2}px` }">{{
-          w.today
-        }}</span>
+        <span
+          class="now"
+          :style="{ left: `${NAMES + x(now) + dayPx / 2}px` }"
+          >{{ w.today }}</span
+        >
         <span
           v-if="drag?.loose && drag.day !== null"
           class="now drop"
@@ -380,7 +400,10 @@ defineExpose({
           :key="t.d"
           :style="{ left: `${NAMES + x(t.d)}px` }"
         />
-        <i class="today" :style="{ left: `${NAMES + x(now) + dayPx / 2 - 1}px` }" />
+        <i
+          class="today"
+          :style="{ left: `${NAMES + x(now) + dayPx / 2 - 1}px` }"
+        />
         <i
           v-if="drag?.loose && drag.day !== null"
           class="drop"
@@ -407,7 +430,9 @@ defineExpose({
               aria-describedby="hint"
             >
               <span v-if="r.kind === 'bar'" class="bar"
-                ><span v-if="r.inside" class="in" dir="auto">{{ r.card.title }}</span></span
+                ><span v-if="r.inside" class="in" dir="auto">{{
+                  r.card.title
+                }}</span></span
               >
               <svg v-else-if="r.kind === 'milestone'" viewBox="0 0 16 16">
                 <path class="stone" d="M8 1l7 7-7 7-7-7z" />
@@ -426,8 +451,12 @@ defineExpose({
             <span class="after" :style="r.after" aria-hidden="true">
               <FaceOf :id="r.card.ownerId" :name="r.card.ownerName" />
               <span v-if="!r.inside" dir="auto">{{ r.card.title }}</span>
-              <strong v-if="r.e.late" class="late">{{ w.daysLate(r.e.late) }}</strong>
-              <strong v-if="r.e.backwards" class="late">{{ w.backwards }}</strong>
+              <strong v-if="r.e.late" class="late">{{
+                w.daysLate(r.e.late)
+              }}</strong>
+              <strong v-if="r.e.backwards" class="late">{{
+                w.backwards
+              }}</strong>
             </span>
           </li>
         </ul>
