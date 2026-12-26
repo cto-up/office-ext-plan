@@ -210,6 +210,15 @@ export async function openOffice(
             const stale =
               Object.entries(rest).some(([k, v]) => !same((c as any)[k], v)) ||
               Object.entries(fields).some(([k, v]) => !same(c.fields[k], v));
+            const unsaid = Object.keys(set).find(
+              (k) => k !== "fields" && !(k in was),
+            );
+            if (unsaid)
+              return {
+                id,
+                code: "field_invalid",
+                message: `was.${unsaid} is missing.`,
+              };
             if (stale)
               return {
                 id,

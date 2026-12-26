@@ -31,6 +31,8 @@ function office(cards: AppCard[], over: Partial<AppBoard> = {}) {
           fields: { ...c.fields, ...set?.fields },
           version: c.version + 1,
         } as AppCard;
+        // Office puts it in the column of its status.
+        if (set?.status === "DONE") now.columnId = "done";
         held.set(id, now);
         return { id, card: now };
       }),
@@ -245,6 +247,6 @@ it("ticks a card done, and Undo puts it back in its column", async () => {
   await vi.runAllTimersAsync();
   expect(o.changes.flat()).toEqual([
     { id: c.id, was: { status: "REVIEW" }, set: { status: "DONE" } },
-    { id: c.id, was: { status: "DONE" }, set: { columnId: "review" } },
+    { id: c.id, was: { columnId: "done" }, set: { columnId: "review" } },
   ]);
 });

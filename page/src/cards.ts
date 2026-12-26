@@ -154,7 +154,7 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
   async function make(
     change: AppCardChange,
     says: () => string,
-    back?: () => void,
+    back?: (now: AppCard) => void,
   ) {
     try {
       const [done] = await app.changeCards([change]);
@@ -162,7 +162,7 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
       triggerRef(cards);
       say(
         done?.code ? (done.message ?? w.failed) : says(),
-        done?.code ? undefined : back,
+        done?.card && !done.code && back ? () => back(done.card!) : undefined,
       );
     } catch (e) {
       say((e as Error).message || w.failed);
@@ -194,9 +194,13 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     return make(
       { id: card.id, was: { status: card.status }, set: { status } },
       () => (done ? w.isDone : w.toDoAgain)(card.title),
-      () =>
+      (now) =>
         void make(
-          { id: card.id, was: { status }, set: { columnId: card.columnId } },
+          {
+            id: card.id,
+            was: { columnId: now.columnId },
+            set: { columnId: card.columnId },
+          },
           () => w.undone(card.title),
         ),
     );
