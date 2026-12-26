@@ -28,7 +28,7 @@ function office(cards: AppCard[], over: Partial<AppBoard> = {}) {
         const now = {
           ...c,
           ...set,
-          fields: { ...c.fields, ...set.fields },
+          fields: { ...c.fields, ...set?.fields },
           version: c.version + 1,
         } as AppCard;
         held.set(id, now);
@@ -137,7 +137,7 @@ it("saves dates given while the last ones are being saved, after them", async ()
   await first;
   expect(o.plan.datesNow(c)).toEqual(at("2027-01-20", "2027-01-28"));
   await o.plan.save(c.id);
-  expect(o.changes.map(([x]) => [x!.was.dueOn, x!.set.dueOn])).toEqual([
+  expect(o.changes.map(([x]) => [x!.was?.dueOn, x!.set?.dueOn])).toEqual([
     ["2027-01-25", "2027-01-26"],
     ["2027-01-26", "2027-01-28"],
   ]);
@@ -199,4 +199,52 @@ it("says why the cards were not read, and reads them again", async () => {
   expect(o.plan.failed.value).toBe("No network.");
   await o.plan.load();
   expect([o.plan.failed.value, o.plan.cards.value.size]).toEqual(["", 1]);
+});
+
+it("has a milestone wait on a card, says it, and gives it back", async () => {
+  const stone = card({
+    title: "Design approved",
+    type: "ctoup_plan_milestone",
+  });
+  const c = pages();
+  const o = office([stone, c]);
+  await o.plan.load();
+  await o.plan.link(stone, c.id, true);
+  expect(o.changes).toEqual([[{ id: stone.id, waitsOn: { add: [c.id] } }]]);
+  expect(o.said[0]!.sentence).toBe("Design approved now waits on Pages");
+  o.said[0]!.undo!();
+  await vi.runAllTimersAsync();
+  expect(o.changes[1]).toEqual([{ id: stone.id, waitsOn: { remove: [c.id] } }]);
+  expect(o.said[1]).toEqual({
+    sentence: "Design approved is as it was",
+    undo: undefined,
+  });
+  await o.plan.link(stone, c.id, true, true);
+  expect(o.changes).toHaveLength(2);
+  expect(o.said[2]!.sentence).toBe("Design approved already waits on Pages");
+});
+
+it("shows Office's own words when a link is refused", async () => {
+  const [a, b] = [card(), card()];
+  const o = office([a, b]);
+  await o.plan.load();
+  const message = "a card cannot wait on itself";
+  o.answer.mockResolvedValueOnce([
+    { id: a.id, code: "waits_on_itself", message },
+  ]);
+  await o.plan.link(a, b.id, true);
+  expect(o.said).toEqual([{ sentence: message, undo: undefined }]);
+});
+
+it("ticks a card done, and Undo puts it back in its column", async () => {
+  const c = card({ title: "Icons", status: "REVIEW", columnId: "review" });
+  const o = office([c]);
+  await o.plan.load();
+  await o.plan.finish(c, true);
+  o.said[0]!.undo!();
+  await vi.runAllTimersAsync();
+  expect(o.changes.flat()).toEqual([
+    { id: c.id, was: { status: "REVIEW" }, set: { status: "DONE" } },
+    { id: c.id, was: { status: "DONE" }, set: { columnId: "review" } },
+  ]);
 });

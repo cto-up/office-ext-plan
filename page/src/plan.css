@@ -579,6 +579,9 @@ main.home {
 }
 .title h1 svg {
   width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 .banner button {
@@ -889,6 +892,277 @@ dialog footer p {
   overflow-wrap: anywhere;
 }
 
+.stones {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  min-height: 0;
+}
+.stones.moving {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.columns {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  min-width: 0;
+  overflow: auto;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 0 280px;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 380px;
+  padding: 44px 6px 12px;
+  border-radius: 12px;
+}
+.column::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: -20px;
+  right: 0;
+  height: 3px;
+  background: hsl(var(--primary));
+}
+.column:first-child::before {
+  left: 0;
+}
+.column.target {
+  background: color-mix(in srgb, hsl(var(--ring)) 16%, transparent);
+  box-shadow: inset 0 0 0 2px hsl(var(--ring));
+}
+.rail {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 28px;
+}
+.column h2 {
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+.column h2 button {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.column h2 button:hover,
+.stone-card button.text:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.progress i {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, hsl(var(--foreground)) 16%, transparent);
+}
+.progress b {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: hsl(var(--primary));
+}
+.state {
+  font-weight: 600;
+}
+.column summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.column summary.folds {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 10px 0;
+  clip-path: none;
+  cursor: pointer;
+}
+.column ul,
+.outside ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.stone-card {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 6px 4px 6px 6px;
+  border-radius: 10px;
+  background: hsl(var(--card));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 6px 16px rgb(0 0 0 / 0.06);
+}
+.stone-card button.text {
+  align-self: stretch;
+  align-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.stone-card button.text > span {
+  font-size: 0.875rem;
+}
+.stone-card strong svg {
+  width: 17px;
+  margin-right: 2px;
+  vertical-align: -3px;
+}
+.stone-card.over strong {
+  color: hsl(var(--muted-foreground));
+}
+.stone-card .icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  width: 36px;
+  margin: 0;
+}
+.stone-card .icon svg {
+  stroke-width: 3;
+}
+.tick-box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+}
+.tick-box input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: hsl(var(--primary));
+}
+.dark .tick-box input {
+  color-scheme: dark;
+}
+.tick-box svg,
+.lock,
+.mark-on svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lock {
+  flex: none;
+  margin: 0 8px;
+  color: hsl(var(--muted-foreground));
+}
+.unseen {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px hsl(var(--border));
+}
+.before {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.before:hover {
+  color: hsl(var(--foreground));
+}
+.outside {
+  flex: none;
+  align-self: flex-start;
+  width: 280px;
+  max-height: 100%;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 12px;
+  background: hsl(var(--muted));
+}
+.outside h2 {
+  margin-bottom: 4px;
+  font-size: 1.0625rem;
+}
+.no-stone {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 60ch;
+}
+.ghost {
+  position: fixed;
+  z-index: 6;
+  max-width: 260px;
+  padding: 12px 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: hsl(var(--card));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.3);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-24px, -50%) rotate(2deg);
+}
+.to-plan button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: start;
+}
+.to-plan button:hover {
+  background: hsl(var(--muted));
+}
+.mark-on {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid hsl(var(--input));
+  border-radius: 6px;
+}
+.mark-on svg {
+  display: block;
+  width: 100%;
+  stroke-width: 3;
+}
+[aria-pressed="true"] > .mark-on {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
 @media (max-width: 639px) {
   main {
     height: auto;
@@ -1110,19 +1384,53 @@ dialog footer p {
   .scroll > .plain {
     min-height: 52px;
   }
-  .to-plan button {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 60px;
-    padding: 8px 14px;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    text-align: start;
-  }
   .to-plan [aria-current] {
     background: color-mix(in srgb, hsl(var(--ring)) 14%, hsl(var(--card)));
+  }
+
+  .stones,
+  .columns {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .column {
+    align-self: stretch;
+    flex: none;
+    max-width: none;
+    padding: 0 0 8px;
+  }
+  .column::before {
+    display: none;
+  }
+  .column h2 {
+    padding-right: 36px;
+  }
+  .column h2 button,
+  .column summary.folds {
+    min-height: 44px;
+  }
+  .ways {
+    width: 100%;
+  }
+  .seg {
+    flex: 1 1 100%;
+  }
+  .seg button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .rail {
+    top: 8px;
+    right: 4px;
+    width: 24px;
+  }
+  .stone-card .icon,
+  .tick-box {
+    width: 44px;
+  }
+  .outside {
+    width: 100%;
+    max-height: none;
+    padding: 14px 12px;
   }
 }

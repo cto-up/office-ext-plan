@@ -120,7 +120,7 @@ function office(cards: AppCard[], elements: Record<string, AppElement> = {}) {
       calls.push(sent);
       return sent.map(({ id, was, set }) => {
         const c = held.get(id)!;
-        if (JSON.stringify(c.tags) !== JSON.stringify(was.tags))
+        if (JSON.stringify(c.tags) !== JSON.stringify(was?.tags))
           return { id, card: c, code: "changed_since", message: "x" };
         const now = { ...c, ...set, version: c.version + 1 } as AppCard;
         held.set(id, now);

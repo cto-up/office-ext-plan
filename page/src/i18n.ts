@@ -147,6 +147,44 @@ const en = {
   removeTag: (tag: string) => `Take the tag ${tag} off them too`,
   deleted: (name: string) => `“${name}” is deleted.`,
   gone: "This card is no longer on the board.",
+  view: "View",
+  milestones: "Milestones",
+  newStone: "New milestone",
+  addStone: "Add a milestone",
+  whatStone:
+    "This plan has no milestone yet. A milestone is a day that counts, such as “Site live”, and the cards that must be done before it.",
+  addBefore: (title: string) => `Add a card before ${title}`,
+  doneOf: (n: number, all: number) => `${n} of ${all} done`,
+  waitsOnNone: "Waits on no card yet",
+  ready: "Ready: all it waits on is done.",
+  markDone: "Mark it done",
+  atRisk: (after: number, late: number) =>
+    `At risk: ${[
+      after && `${after} ${after === 1 ? "card is" : "cards are"} due after it`,
+      late && `${late} ${late === 1 ? "card is" : "cards are"} late`,
+    ]
+      .filter(Boolean)
+      .join(", ")}`,
+  dueAfter: (day: string) => `Due ${day}, after the milestone`,
+  inNone: "In no milestone yet",
+  inNoneHint:
+    "Drag one to a milestone, which then waits on it. No date changes.",
+  inNoneTap:
+    "Select ⋯ on a card to put it under a milestone, which then waits on it. No date changes.",
+  unseen: "A card you cannot see",
+  yourBoard: "Your private board",
+  notDone: "Not done",
+  tick: (title: string) => `Done: ${title}`,
+  stonesOfCard: (title: string) => `Milestones that wait on ${title}`,
+  whichWait: "Which milestones wait on it?",
+  datesStay: "The dates of the card and of the milestone stay as they are.",
+  waits: (stone: string, title: string) => `${stone} now waits on ${title}`,
+  waitsNoMore: (stone: string, title: string) =>
+    `${stone} no longer waits on ${title}`,
+  waitsAlready: (stone: string, title: string) =>
+    `${stone} already waits on ${title}`,
+  isDone: (title: string) => `${title} is done`,
+  toDoAgain: (title: string) => `${title} is to do again`,
 };
 const fr: typeof en = {
   cards: (n) => (n < 2 ? `${n} carte` : `${n} cartes`),
@@ -309,6 +347,43 @@ const fr: typeof en = {
   removeTag: (tag) => `Retirer aussi l'étiquette ${tag} de ces cartes`,
   deleted: (name) => `« ${name} » est supprimé.`,
   gone: "Cette carte n'est plus sur le tableau.",
+  view: "Vue",
+  milestones: "Jalons",
+  newStone: "Nouveau jalon",
+  addStone: "Ajouter un jalon",
+  whatStone:
+    "Ce plan n'a pas encore de jalon. Un jalon est un jour qui compte, comme « Site en ligne », et les cartes à terminer avant.",
+  addBefore: (title) => `Ajouter une carte avant ${title}`,
+  doneOf: (n, all) => `${n} sur ${all} ${n < 2 ? "terminée" : "terminées"}`,
+  waitsOnNone: "N'attend encore aucune carte",
+  ready: "Prêt : tout ce qu'il attend est terminé.",
+  markDone: "Le marquer comme terminé",
+  atRisk: (after, late) =>
+    `À risque : ${[
+      after &&
+        `${after} ${after === 1 ? "carte a une échéance" : "cartes ont une échéance"} après lui`,
+      late && `${late} ${late === 1 ? "carte est" : "cartes sont"} en retard`,
+    ]
+      .filter(Boolean)
+      .join(", ")}`,
+  dueAfter: (day) => `Échéance le ${day}, après le jalon`,
+  inNone: "Dans aucun jalon",
+  inNoneHint:
+    "Glissez-en une sur un jalon : il l'attend alors. Aucune date ne change.",
+  inNoneTap:
+    "Sélectionnez ⋯ sur une carte pour la mettre sous un jalon, qui l'attend alors. Aucune date ne change.",
+  unseen: "Une carte que vous ne pouvez pas voir",
+  yourBoard: "Votre tableau privé",
+  notDone: "Pas terminée",
+  tick: (title) => `Terminée : ${title}`,
+  stonesOfCard: (title) => `Jalons qui attendent ${title}`,
+  whichWait: "Quels jalons l'attendent ?",
+  datesStay: "Les dates de la carte et du jalon ne changent pas.",
+  waits: (stone, title) => `${stone} attend maintenant ${title}`,
+  waitsNoMore: (stone, title) => `${stone} n'attend plus ${title}`,
+  waitsAlready: (stone, title) => `${stone} attend déjà ${title}`,
+  isDone: (title) => `${title} : terminée`,
+  toDoAgain: (title) => `${title} : de nouveau à faire`,
 };
 
 export type Words = typeof en;

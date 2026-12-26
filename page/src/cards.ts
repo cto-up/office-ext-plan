@@ -142,13 +142,65 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
       else {
         const now = answers.at(-1)?.card ?? from;
         const dates = inWords(datesOf(now, types.value));
-        const became = changes.some((c) => c.set.type);
+        const became = changes.some((c) => c.set?.type);
         say((became ? w.nowTask : w.moved)(now.title, dates), back);
       }
     } catch (e) {
       say((e as Error).message || w.failed);
     }
   }
+
+  /** Makes one change of a card, and says it, with the way back. */
+  async function make(
+    change: AppCardChange,
+    says: () => string,
+    back?: () => void,
+  ) {
+    try {
+      const [done] = await app.changeCards([change]);
+      if (done?.card) cards.value.set(done.card.id, done.card);
+      triggerRef(cards);
+      say(
+        done?.code ? (done.message ?? w.failed) : says(),
+        done?.code ? undefined : back,
+      );
+    } catch (e) {
+      say((e as Error).message || w.failed);
+    }
+  }
+
+  /** Has a milestone wait on a card, or no more. No date changes. */
+  async function link(stone: AppCard, id: string, on: boolean, was = !on) {
+    const title = () =>
+      cards.value.get(id)?.title ??
+      titleIn(cards.value.get(stone.id) ?? stone, id);
+    if (was === on) return say(w.waitsAlready(stone.title, title()));
+    const to = (on: boolean): AppCardChange => ({
+      id: stone.id,
+      waitsOn: on ? { add: [id] } : { remove: [id] },
+    });
+    // Office is the first to know the title of a card just made.
+    const before = title();
+    await make(
+      to(on),
+      () => (on ? w.waits : w.waitsNoMore)(stone.title, before || title()),
+      () => void make(to(!on), () => w.undone(stone.title)),
+    );
+  }
+
+  /** Done, or to do again; Undo puts it back in the column it was in. */
+  const finish = (card: AppCard, done: boolean) => {
+    const status = done ? "DONE" : "TODO";
+    return make(
+      { id: card.id, was: { status: card.status }, set: { status } },
+      () => (done ? w.isDone : w.toDoAgain)(card.title),
+      () =>
+        void make(
+          { id: card.id, was: { status }, set: { columnId: card.columnId } },
+          () => w.undone(card.title),
+        ),
+    );
+  };
 
   /** Puts a tag on cards, or takes it off, 50 a call. Answers why for each
    * that was not changed. */
@@ -177,7 +229,7 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     for (let again = true; left.length; again = false) {
       const moved: AppCard[] = [];
       const changes = left.flatMap(changeFor).filter(({ id, set }) => {
-        const fits = set.tags!.length <= MAX_TAGS || !add;
+        const fits = set!.tags!.length <= MAX_TAGS || !add;
         if (!fits) tell(id, w.tagsFull(MAX_TAGS));
         return fits;
       });
@@ -222,9 +274,15 @@ export function useCards(app: OfficeApp, w: Words, say: Say) {
     save,
     forget,
     retag,
+    link,
+    finish,
     datesNow,
     inWords,
   };
 }
+
+const titleIn = (stone: AppCard, id: string) =>
+  stone.waitsOn.flatMap((l) => (l.hidden || l.id !== id ? [] : [l.title]))[0] ??
+  "";
 
 export type Cards = ReturnType<typeof useCards>;

@@ -13,10 +13,12 @@ import {
   groupsOf,
   isBy,
   isDone,
+  MILESTONE,
   nextMilestone,
   type Entry,
 } from "./plan";
 import type { Plan } from "./plans";
+import MileStones from "./MileStones.vue";
 import PhoneList from "./PhoneList.vue";
 import SelectedCard from "./SelectedCard.vue";
 import TimeLine from "./TimeLine.vue";
@@ -41,6 +43,7 @@ const emit = defineEmits<{
   act: [run: () => Promise<unknown>];
 }>();
 
+const stones = computed(() => props.place.view === "milestones");
 const board = computed(() => props.plan.board.value!);
 const canChange = computed(() => board.value.canChange);
 const said = ref("");
@@ -127,6 +130,22 @@ const add = () =>
       ],
     }),
   );
+/** Makes a milestone, or a card that one then waits on. */
+const addStone = (before?: AppCard) =>
+  emit("act", async () => {
+    const made = await props.app.action<{ itemId: string }[]>("cards.create", {
+      cards: [
+        {
+          title: before ? props.w.newCard : props.w.newStone,
+          dueOn: before?.dueOn ?? isoOf(props.now + 28),
+          ...(!before && { type: MILESTONE }),
+          ...(props.of && { tags: [props.of.tag] }),
+        },
+      ],
+    });
+    if (before && made?.[0])
+      await props.plan.link(before, made[0].itemId, true);
+  });
 function toLate() {
   const { id } = late.value[0]!.card;
   if (line.value) return line.value.reveal(id);
@@ -145,14 +164,14 @@ onMounted(() => {
       <slot name="title" />
       <p>
         {{ w.cards(cards.length) }} · {{ w.done(done) }}
-        <template v-if="late.length">
+        <template v-if="late.length && !stones">
           ·
           <button type="button" class="late link" @click="toLate">
             {{ w.late(late.length) }}
           </button>
         </template>
       </p>
-      <p class="next">
+      <p v-if="!stones" class="next">
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path class="stone" d="M8 1l7 7-7 7-7-7z" />
         </svg>
@@ -165,7 +184,21 @@ onMounted(() => {
       </p>
     </div>
     <div class="ways">
-      <template v-if="!narrow">
+      <div role="group" :aria-label="w.view" class="seg">
+        <button
+          v-for="[view, name] in [
+            ['timeline', w.timeline],
+            ['milestones', w.milestones],
+          ] as const"
+          :key="view"
+          type="button"
+          :aria-pressed="place.view === view"
+          @click="emit('go', { view })"
+        >
+          {{ name }}
+        </button>
+      </div>
+      <template v-if="!narrow && !stones">
         <label>
           {{ w.by }}
           <span class="pick">
@@ -200,6 +233,11 @@ onMounted(() => {
         </div>
         <office-button @click="line?.toDay(now)">{{ w.toToday }}</office-button>
       </template>
+      <office-button
+        v-if="canChange && stones && cards.some((c) => c.type === MILESTONE)"
+        @click="addStone()"
+        >{{ w.addStone }}</office-button
+      >
       <office-button v-if="canChange" look="primary" @click="add">{{
         w.add
       }}</office-button>
@@ -209,8 +247,19 @@ onMounted(() => {
   <p v-if="!canChange" class="note muted">{{ w.readOnly }}</p>
   <p v-if="!cards.length" class="note">{{ of ? w.planEmpty : w.noCard }}</p>
   <slot />
+  <MileStones
+    v-if="stones"
+    :cards="cards"
+    :plan="plan"
+    :now="now"
+    :narrow="narrow"
+    :w="w"
+    :locale="locale"
+    @open="open"
+    @add="addStone"
+  />
   <PhoneList
-    v-if="narrow"
+    v-else-if="narrow"
     :entries="entries"
     :loose="loose"
     :plan="plan"

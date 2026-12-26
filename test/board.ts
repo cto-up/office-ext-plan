@@ -18,6 +18,8 @@ export function card(over: Partial<AppCard> & { id?: string } = {}): AppCard {
     fields: {},
     version: 1,
     doneAt: null,
+    waitsOn: [],
+    neededBy: [],
     ...over,
   };
 }

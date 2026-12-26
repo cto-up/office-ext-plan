@@ -117,7 +117,11 @@ export function changeOf(
 
 /** The way back. A card that became a Task gives its start back first: Office
  * takes no value for a field its type does not show. */
-export function undoOf({ id, was, set }: AppCardChange): AppCardChange[] {
+export function undoOf({
+  id,
+  was = {},
+  set = {},
+}: AppCardChange): AppCardChange[] {
   if (!("type" in set)) return [{ id, was: set, set: was }];
   const { type: typeNow, ...now } = set;
   const { type: typeWas, ...before } = was;

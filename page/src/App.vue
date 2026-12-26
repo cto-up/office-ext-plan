@@ -60,7 +60,8 @@ const shown = computed(() =>
 const first = ref<string | null>(null);
 function open(id: string, card: string | null = null) {
   first.value = card;
-  go({ plan: id });
+  // A late card is shown on its day.
+  go({ plan: id, ...(card && { view: "timeline" }) });
 }
 
 const phone = matchMedia("(max-width: 639px)");

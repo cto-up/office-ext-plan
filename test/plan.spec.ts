@@ -252,13 +252,31 @@ describe("the calendar and the address", () => {
     expect(r.to - r.from).toBeLessThan(6 * 366);
   });
   it("keeps the grouping in the address, and reads one it does not know", () => {
-    expect(pathOf({ plan: "", by: "person", days: WEEKS })).toBe("");
-    expect(pathOf({ plan: "p1", by: "person", days: WEEKS })).toBe("p1");
-    const place = { plan: "all", by: "field.stream", days: MONTHS };
+    const view = "timeline" as const;
+    expect(pathOf({ plan: "", by: "person", days: WEEKS, view })).toBe("");
+    expect(pathOf({ plan: "p1", by: "person", days: WEEKS, view })).toBe("p1");
+    const place = { plan: "all", by: "field.stream", days: MONTHS, view };
     expect(pathOf(place)).toBe("all/by=field.stream/show=months");
     expect(placeOf("all/by=field.stream/show=months")).toEqual(place);
-    expect(placeOf("by=tag")).toEqual({ plan: "", by: "tag", days: WEEKS });
-    expect(placeOf("")).toEqual({ plan: "", by: "person", days: WEEKS });
+    expect(placeOf("by=tag")).toEqual({
+      plan: "",
+      by: "tag",
+      days: WEEKS,
+      view,
+    });
+    expect(placeOf("")).toEqual({ plan: "", by: "person", days: WEEKS, view });
+    // The milestones, of a plan or of a team that has none.
+    for (const plan of ["", "p1"]) {
+      const there = {
+        plan,
+        by: "person",
+        days: WEEKS,
+        view: "milestones" as const,
+      };
+      const path = plan ? "p1/milestones" : "milestones";
+      expect(pathOf(there)).toBe(path);
+      expect(placeOf(path)).toEqual(there);
+    }
   });
 });
 

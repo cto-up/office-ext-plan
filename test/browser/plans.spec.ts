@@ -127,11 +127,9 @@ test("a new plan, by keyboard alone: its tag is said, its cards get it, one that
     "Spring news",
   );
   await expect(
-    a!
-      .getByRole("status")
-      .filter({
-        hasText: "Not added: “Too many tags” (it has 20 tags already)",
-      }),
+    a!.getByRole("status").filter({
+      hasText: "Not added: “Too many tags” (it has 20 tags already)",
+    }),
   ).toBeVisible();
   await expect(a!.locator(".loose button")).toHaveText(["Order badges"]);
   await expect

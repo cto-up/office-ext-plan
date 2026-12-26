@@ -1,6 +1,6 @@
 # Plan
 
-An extension of Office: a team's cards on a timeline, moved by hand or by keyboard. A page and three types of card; no service, no database. The cards stay on the board, and Plan reads and changes them as the person who looks.
+An extension of Office: a team's cards on a timeline, moved by hand or by keyboard, and its milestones with the cards each waits on. A page and three types of card; no service, no database. The cards stay on the board, and Plan reads and changes them as the person who looks.
 
 | File | Holds |
 | --- | --- |
@@ -8,6 +8,7 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 | `page/src/plan.ts` | What a card is on the timeline, and what a move changes. Plain functions |
 | `page/src/cards.ts` | The cards, live, and how a change is saved and given back |
 | `page/src/plans.ts`, `usePlans.ts` | Several plans: each a name and a tag, kept in the page's state |
+| `page/src/milestones.ts`, `MileStones.vue` | What each milestone waits on, and whether it is at risk. Office keeps the links |
 | `page/src/phone.ts` | The list a phone shows in place of the timeline |
 | `page/src/*.vue` | The page, in Vue, on [`office-app-sdk`](https://www.npmjs.com/package/office-app-sdk) |
 | `apps/ctoup_plan_timeline/` | The page as Office takes it: `manifest.json`, and `index.html`, which `npm run build` writes |

@@ -32,6 +32,8 @@ declare global {
       goTo: (who: string, path: string) => void;
       change: (id: string, set: Partial<AppCard>) => void;
       quiet: boolean;
+      /** Who may not open which cards. */
+      hidden: Record<string, string[]>;
     };
   }
 }
@@ -76,7 +78,13 @@ export async function openOffice(
   page: Page,
   board: AppBoard,
   people: Person[],
-  { dark = false, elements = {} as Record<string, AppElement> } = {},
+  {
+    dark = false,
+    elements = {} as Record<string, AppElement>,
+    hidden = {} as Record<string, string[]>,
+    /** Cards of another board, with its team. */
+    elsewhere = [] as (AppCard & { team: string })[],
+  } = {},
 ) {
   const bundle = appSrcdoc(
     readFileSync(
@@ -94,15 +102,35 @@ export async function openOffice(
       .join("")}`,
   );
   await page.evaluate(
-    ({ board, people, bundle, theme, elements }) => {
+    ({ board, people, bundle, theme, elements, hidden, elsewhere }) => {
       const cards = new Map(board.cards.map((c) => [c.id, c]));
       const frame = (id: string) =>
         document.getElementById(id) as HTMLIFrameElement;
       const tell = (id: string, m: object) =>
         frame(id).contentWindow!.postMessage({ v: 1, ...m }, "*");
-      const heard = (c: AppCard) => {
+      // Who waits on what is kept once, and read as each person may see it.
+      const links = board.cards.flatMap((c) =>
+        c.waitsOn.map((l) => [c.id, l.hidden ? "" : l.id] as const),
+      );
+      const others = new Map(elsewhere.map((c) => [c.id, c]));
+      const seen = (who: string, c: AppCard): AppCard => {
+        const at = (id: string) => {
+          const l = cards.get(id) ?? others.get(id);
+          if (!l || hidden[who]?.includes(id)) return { hidden: true as const };
+          const { title, status, dueOn } = l;
+          const team = others.get(id)?.team ?? "Marketing";
+          return { id, title, status, dueOn, team };
+        };
+        return {
+          ...c,
+          waitsOn: links.filter(([a]) => a === c.id).map(([, b]) => at(b)),
+          neededBy: links.filter(([, b]) => b === c.id).map(([a]) => at(a)),
+        };
+      };
+      const heard = (...of: AppCard[]) => {
         if (!window.office.quiet)
-          for (const p of people) tell(p.id, { event: "cards", data: [c] });
+          for (const p of people)
+            tell(p.id, { event: "cards", data: of.map((c) => seen(p.id, c)) });
       };
       const same = (a: unknown, b: unknown) =>
         JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -126,6 +154,7 @@ export async function openOffice(
         calls: [],
         paths: {},
         quiet: false,
+        hidden,
         change(id, set) {
           const c = {
             ...cards.get(id)!,
@@ -154,34 +183,69 @@ export async function openOffice(
         }
         if (method === "apply")
           return { version: window.office.apply(params.ops) };
-        if (method === "board") return { ...board, cards: [...cards.values()] };
+        if (method === "board")
+          return {
+            ...board,
+            cards: [...cards.values()].map((c) => seen(who, c)),
+          };
+        if (method === "action")
+          return params.args.cards.map((asked: any) => {
+            const id = `10000000-0000-4000-8000-${String(cards.size).padStart(12, "0")}`;
+            const made = { ...board.cards[0]!, ownerId: null, ownerName: null };
+            Object.assign(made, {
+              status: "TODO",
+              columnId: "todo",
+              type: null,
+            });
+            cards.set(id, { ...made, tags: [], ...asked, id, version: 1 });
+            heard(cards.get(id)!);
+            return { elementId: "", itemId: id };
+          });
         if (method === "navigate") window.office.paths[who] = params.path;
         if (method !== "changeCards") return true;
-        return params.changes.map(({ id, was, set }: any) => {
-          const c = cards.get(id)!;
-          const { fields = {}, ...rest } = was;
-          const stale =
-            Object.entries(rest).some(([k, v]) => !same((c as any)[k], v)) ||
-            Object.entries(fields).some(([k, v]) => !same(c.fields[k], v));
-          if (stale)
-            return {
-              id,
-              card: c,
-              code: "changed_since",
-              message: "It changed.",
-            };
-          const next = { ...c.fields, ...set.fields };
-          for (const k of Object.keys(next))
-            if (next[k] === null) delete next[k];
-          if (set.tags?.length > 20)
-            return {
-              id,
-              code: "invalid_tags",
-              message: "A card has 20 tags at most.",
-            };
-          window.office.change(id, { ...set, fields: next });
-          return { id, card: cards.get(id) };
-        });
+        return params.changes.map(
+          ({ id, was = {}, set = {}, waitsOn }: any) => {
+            const c = cards.get(id)!;
+            const { fields = {}, ...rest } = was;
+            const stale =
+              Object.entries(rest).some(([k, v]) => !same((c as any)[k], v)) ||
+              Object.entries(fields).some(([k, v]) => !same(c.fields[k], v));
+            if (stale)
+              return {
+                id,
+                card: seen(who, c),
+                code: "changed_since",
+                message: "It changed.",
+              };
+            const { add = [], remove = [] } = waitsOn ?? {};
+            if (add.includes(id))
+              return { id, code: "waits_on_itself", message: "Not on itself." };
+            for (const on of add) links.push([id, on]);
+            for (const on of remove)
+              links.splice(
+                links.findIndex(([a, b]) => a === id && b === on),
+                1,
+              );
+            const next = { ...c.fields, ...set.fields };
+            for (const k of Object.keys(next))
+              if (next[k] === null) delete next[k];
+            if (set.tags?.length > 20)
+              return {
+                id,
+                code: "invalid_tags",
+                message: "A card has 20 tags at most.",
+              };
+            const column = board.columns.find((x) =>
+              set.columnId ? x.id === set.columnId : x.kind === set.status,
+            );
+            window.office.change(id, {
+              ...set,
+              ...(column && { columnId: column.id, status: column.kind }),
+              fields: next,
+            });
+            return { id, card: seen(who, cards.get(id)!) };
+          },
+        );
       };
       window.addEventListener("message", (e) => {
         const who = people.find(
@@ -199,6 +263,8 @@ export async function openOffice(
       board,
       people,
       elements,
+      hidden,
+      elsewhere,
       bundle,
       theme: {
         dark,
