@@ -25,12 +25,12 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 
 > Note: Office's frame lets no `<form>` send, and Chrome says nothing: use buttons.
 
-> Note: it needs versions of `office-app-sdk` and `office-ext` after 0.1.0, for cards in a page. Until they are out, `package.json` takes both from a checkout of Office beside this folder, and GitHub runs the tests only when asked.
+> Note: it needs `office-app-sdk` and `office-ext` 0.1.1 or later, for cards in a page.
 
 ## Release a version
 
 1. Raise `version` in `extension.json`, `apps/ctoup_plan_timeline/manifest.json` and `package.json`.
-2. Push, then run **test** under **Actions**. Check: it is green.
+2. Push. Check: **test** is green under **Actions**.
 3. Run `npm run submit`, with the provider's key in `OFFICE_PROVIDER_KEY`.
    Check: it prints `Submitted:`.
 
