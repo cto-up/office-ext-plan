@@ -1,0 +1,550 @@
+:root {
+  --amber: #dca547;
+  --late: hsl(var(--error, var(--destructive)));
+  --r: var(--radius, 0.5rem);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: hsl(var(--background));
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  min-height: 480px;
+  padding: 16px 20px;
+}
+p,
+ul,
+h2 {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.muted {
+  color: hsl(var(--muted-foreground));
+}
+.small {
+  font-size: 0.8125rem;
+}
+.late {
+  color: var(--late);
+  font-weight: 600;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.link {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stone {
+  fill: var(--amber);
+  stroke: hsl(var(--foreground));
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.danger {
+  fill: none;
+  stroke: var(--late);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.sums {
+  display: grid;
+  gap: 4px;
+}
+.next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+}
+.next svg {
+  flex: none;
+  width: 20px;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.pick {
+  position: relative;
+  margin-left: 6px;
+}
+.pick svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.ways select {
+  min-height: 40px;
+  max-width: 200px;
+  padding: 0 32px 0 12px;
+  appearance: none;
+  border: 1px solid hsl(var(--input));
+  border-radius: calc(var(--r) - 2px);
+  background: hsl(var(--card));
+}
+.ways office-button {
+  margin: 0;
+}
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r);
+  background: hsl(var(--muted));
+}
+.seg button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--r) - 3px);
+  background: none;
+  color: hsl(var(--muted-foreground));
+  font-weight: 600;
+}
+.seg button[aria-pressed="true"] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.timeline {
+  flex: 0 1 auto;
+  min-height: 160px;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding: 64px 40px 8px calc(var(--names) + 16px);
+  border-radius: 12px;
+  background: hsl(var(--card));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.07);
+}
+.timeline.moving {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sheet {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+  padding-bottom: 8px;
+}
+.days {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 56px;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+}
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: var(--names);
+  height: 100%;
+  background: hsl(var(--card));
+}
+.tick {
+  position: absolute;
+  bottom: 7px;
+  padding-left: 6px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.now {
+  position: absolute;
+  top: 5px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.now.drop {
+  background: hsl(var(--ring));
+  color: hsl(var(--card));
+}
+.lines {
+  position: absolute;
+  inset: 56px 0 0;
+}
+.lines i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--border) / 0.6);
+}
+.lines .today {
+  width: 2px;
+  background: hsl(var(--primary));
+}
+.lines .drop {
+  background: hsl(var(--ring) / 0.35);
+}
+.group {
+  position: relative;
+  display: flex;
+  padding: 5px 0;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  width: var(--names);
+  margin: -5px 0;
+  background: hsl(var(--card));
+}
+.name h2 {
+  position: sticky;
+  top: 56px;
+  padding: 16px 8px 8px 18px;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.group ul {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.group li {
+  position: relative;
+  height: 40px;
+}
+.hit {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  touch-action: pan-y;
+}
+.timeline:not(.fixed) .hit {
+  cursor: grab;
+}
+.timeline.moving .hit {
+  cursor: grabbing;
+}
+.hit svg {
+  width: 24px;
+  height: 24px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  overflow: clip;
+  font-weight: 600;
+}
+.in {
+  position: sticky;
+  left: calc(var(--names) + 10px);
+  overflow: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.todo .bar,
+.todo .dot,
+.key .todo {
+  background: color-mix(in srgb, hsl(var(--ring)) 26%, hsl(var(--card)));
+  color: hsl(var(--foreground));
+}
+.doing .bar,
+.doing .dot,
+.key .doing {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.done .bar,
+.done .dot,
+.key .done {
+  background: color-mix(in srgb, hsl(var(--foreground)) 16%, hsl(var(--card)));
+  color: hsl(var(--foreground));
+}
+.dot {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid hsl(var(--foreground));
+  border-radius: 50%;
+}
+.done svg {
+  opacity: 0.55;
+}
+.chosen .bar,
+.chosen .dot {
+  box-shadow: 0 0 0 3px hsl(var(--ring));
+}
+.chosen svg {
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px hsl(var(--ring));
+}
+.end {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 14px;
+  cursor: ew-resize;
+}
+.end.left {
+  left: -8px;
+}
+.end.right {
+  right: -8px;
+}
+.end::after {
+  content: "";
+  position: absolute;
+  inset: 7px 5px;
+  border-radius: 2px;
+  background: hsl(var(--foreground));
+  opacity: 0;
+}
+.hit:is(:hover, :focus-visible, .chosen) .end::after {
+  opacity: 0.55;
+}
+.tail,
+.key .late {
+  border: 1.5px solid var(--late);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--late) 24%, hsl(var(--card))) 0 5px,
+    hsl(var(--card)) 5px 10px
+  );
+}
+.tail {
+  position: absolute;
+  top: 5px;
+  height: 30px;
+  border-left: 0;
+  border-radius: 0 7px 7px 0;
+}
+.after {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.after > :not(.face) {
+  background: hsl(var(--card));
+}
+.face {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 14%, hsl(var(--card)));
+  color: var(--ink);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+.dark .face {
+  background: color-mix(in srgb, var(--ink-dark) 18%, hsl(var(--card)));
+  color: var(--ink-dark);
+}
+.face.nobody {
+  border: 1.5px dashed hsl(var(--muted-foreground));
+  background: none;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.8125rem;
+}
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.key i {
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.loose {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.loose h2 {
+  font-size: 0.9375rem;
+}
+.loose ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-height: 108px;
+  padding: 4px;
+  overflow: auto;
+}
+.loose.aside {
+  padding-right: 348px;
+}
+.loose button {
+  max-width: 280px;
+  min-height: 44px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1.5px dashed hsl(var(--muted-foreground));
+  border-radius: 8px;
+  background: hsl(var(--card));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  touch-action: none;
+}
+.loose button[aria-pressed="true"] {
+  border-color: hsl(var(--ring));
+  border-style: solid;
+}
+
+.selected {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 332px;
+  max-width: calc(100vw - 32px);
+  padding: 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.24);
+}
+.selected header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.selected header div {
+  flex: 1;
+  min-width: 0;
+}
+.selected h2 {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.icon {
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  background: none;
+}
+.icon svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.fields {
+  display: flex;
+  gap: 10px;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+}
+.field input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 8px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  color-scheme: light;
+}
+.dark .field input {
+  color-scheme: dark;
+}

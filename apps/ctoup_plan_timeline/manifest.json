@@ -1,0 +1,29 @@
+{
+  "key": "ctoup_plan_timeline",
+  "version": "1.0.0",
+  "name": { "en": "Plan", "fr": "Plan" },
+  "description": {
+    "en": "See your team's cards on a calendar, and move them there.",
+    "fr": "Voyez les cartes de votre équipe sur un calendrier, et déplacez-les."
+  },
+  "icon": "calendar",
+  "surfaces": ["full_page"],
+  "elements": {
+    "plan": {
+      "description": "A plan: the cards of the board that have its tag.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name", "tag"],
+      "properties": {
+        "type": { "const": "plan" },
+        "name": { "description": "As people read it.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "tag": { "description": "The tag its cards have on the board.", "type": "string", "minLength": 1, "maxLength": 40 },
+        "finishedAt": { "description": "The day somebody marked it finished, such as 2027-02-01.", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    }
+  },
+  "permissions": ["state", "cards:read", "cards:change", "cards:create"],
+  "guests": "none",
+  "starters": [{ "key": "blank", "name": { "en": "No plan yet", "fr": "Aucun plan" }, "elements": {} }],
+  "maxBytes": 65536
+}
