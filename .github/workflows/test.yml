@@ -1,7 +1,7 @@
 name: test
+# By hand only, until npm has the versions of office-app-sdk and office-ext it needs.
 on:
-  push: { branches: [main] }
-  pull_request:
+  workflow_dispatch:
 permissions: { contents: read }
 jobs:
   test:
