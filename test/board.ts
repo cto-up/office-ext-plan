@@ -33,6 +33,7 @@ export const board = (
     { id: "doing", name: "In progress", kind: "IN_PROGRESS", position: 2 },
     { id: "done", name: "Done", kind: "DONE", position: 3 },
   ],
+  people: [],
   types: [
     { key: "bug", label: "Bug", icon: "x", fields: [] },
     {
