@@ -4,7 +4,7 @@ import type {
   AppCard,
   AppCardChange,
   OfficeApp,
-} from "office-app-sdk";
+} from "office-ext-sdk";
 import { short } from "./days";
 import type { Words } from "./i18n";
 import { changeOf, datesOf, undoOf, type Dates } from "./plan";

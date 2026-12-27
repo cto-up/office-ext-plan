@@ -1,5 +1,5 @@
 /** A plan is a name and a tag: its cards are those of the board with the tag. */
-import type { AppCard, AppElement } from "office-app-sdk";
+import type { AppCard, AppElement } from "office-ext-sdk";
 import {
   datesOf,
   entryOf,
@@ -8,7 +8,7 @@ import {
   nextMilestone,
   type Entry,
 } from "./plan";
-import type { AppCardType } from "office-app-sdk";
+import type { AppCardType } from "office-ext-sdk";
 
 export interface Plan {
   id: string;

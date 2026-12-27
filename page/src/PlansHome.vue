@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AppCard, AppCardType } from "office-app-sdk";
+import type { AppCard, AppCardType } from "office-ext-sdk";
 import { computed } from "vue";
 import { away, monthName, monthsOf, short } from "./days";
 import FaceOf from "./FaceOf.vue";

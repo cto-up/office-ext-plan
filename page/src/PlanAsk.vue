@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** What the menu of a plan asks: its new name, cards to add, or whether to
  * delete it. */
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { computed, ref } from "vue";
 import CardPicker from "./CardPicker.vue";
 import DialogBox from "./DialogBox.vue";

@@ -1,4 +1,4 @@
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { expect, it } from "vitest";
 import { dayOf } from "../page/src/days";
 import { outside, stonesOf } from "../page/src/milestones";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The plans to change to, on a phone, each with what is late in it. */
-import type { AppCard, AppCardType } from "office-app-sdk";
+import type { AppCard, AppCardType } from "office-ext-sdk";
 import { computed } from "vue";
 import { away, short } from "./days";
 import DialogBox from "./DialogBox.vue";

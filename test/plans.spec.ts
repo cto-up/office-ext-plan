@@ -5,7 +5,7 @@ import type {
   AppElement,
   AppOp,
   OfficeApp,
-} from "office-app-sdk";
+} from "office-ext-sdk";
 import { expect, it, describe, vi } from "vitest";
 import { useCards } from "../page/src/cards";
 import { dayOf, monthsOf, isoOf } from "../page/src/days";

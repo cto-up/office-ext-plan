@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { computed, ref } from "vue";
 import type { Cards } from "./cards";
 import DateField from "./DateField.vue";

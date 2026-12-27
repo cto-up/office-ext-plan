@@ -7,7 +7,7 @@ import {
   ref,
   watch,
 } from "vue";
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import type { Cards } from "./cards";
 import FaceOf from "./FaceOf.vue";
 import { firstOfWeek, short, weekOf } from "./days";

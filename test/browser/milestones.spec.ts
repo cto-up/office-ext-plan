@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { board, card, task } from "../board";
 import { day, openOffice } from "./office";
 

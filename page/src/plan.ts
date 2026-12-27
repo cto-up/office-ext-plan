@@ -6,7 +6,7 @@ import type {
   AppCardChange,
   AppCardType,
   AppCardValues,
-} from "office-app-sdk";
+} from "office-ext-sdk";
 import { dayOf, isoOf } from "./days";
 
 export const START = "ctoup_plan_start";

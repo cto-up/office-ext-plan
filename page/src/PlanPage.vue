@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** The cards of one plan, or of the whole board, on the timeline. */
-import type { AppCard, OfficeApp } from "office-app-sdk";
+import type { AppCard, OfficeApp } from "office-ext-sdk";
 import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
 import type { Cards } from "./cards";
 import { away, isoOf, long } from "./days";

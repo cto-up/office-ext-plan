@@ -6,7 +6,7 @@ import type {
   AppCardChanged,
   AppCardGone,
   OfficeApp,
-} from "office-app-sdk";
+} from "office-ext-sdk";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useCards } from "../page/src/cards";
 import { dayOf } from "../page/src/days";

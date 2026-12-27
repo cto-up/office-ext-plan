@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** What each milestone waits on, side by side by date; one under the other on
  * a phone. */
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { computed, onMounted, ref, useTemplateRef } from "vue";
 import type { Cards } from "./cards";
 import { away, long } from "./days";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { AppCard, OfficeApp } from "office-app-sdk";
-import type { OfficeToast } from "office-app-sdk/parts";
+import type { AppCard, OfficeApp } from "office-ext-sdk";
+import type { OfficeToast } from "office-ext-sdk/parts";
 import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
 import { useCards } from "./cards";
 import { today } from "./days";

@@ -1,9 +1,9 @@
 /** A page that stands for Office: one board in memory, and a frame for each
  * person, sandboxed as Office's own. It checks `was` as Office does. */
 import type { Page } from "@playwright/test";
-import type { AppBoard, AppCard, AppElement, AppOp } from "office-app-sdk";
+import type { AppBoard, AppCard, AppElement, AppOp } from "office-ext-sdk";
 import { readFileSync } from "node:fs";
-import { APP_SANDBOX, appSrcdoc } from "office-app-sdk/frame";
+import { APP_SANDBOX, appSrcdoc } from "office-ext-sdk/frame";
 
 /** The day n days from now. */
 export const day = (n: number) => {

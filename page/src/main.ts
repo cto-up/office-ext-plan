@@ -1,11 +1,11 @@
 import { createApp } from "vue";
-import { connect } from "office-app-sdk";
+import { connect } from "office-ext-sdk";
 import {
   defineParts,
   OfficeButton,
   OfficeMenu,
   OfficeToast,
-} from "office-app-sdk/parts";
+} from "office-ext-sdk/parts";
 import App from "./App.vue";
 import "./plan.css";
 

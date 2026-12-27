@@ -10,7 +10,7 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 | `page/src/plans.ts`, `usePlans.ts` | Several plans: each a name and a tag, kept in the page's state |
 | `page/src/milestones.ts`, `MileStones.vue` | What each milestone waits on, and whether it is at risk. Office keeps the links |
 | `page/src/phone.ts` | The list a phone shows in place of the timeline |
-| `page/src/*.vue` | The page, in Vue, on [`office-app-sdk`](https://www.npmjs.com/package/office-app-sdk) |
+| `page/src/*.vue` | The page, in Vue, on [`office-ext-sdk`](https://www.npmjs.com/package/office-ext-sdk) |
 | `apps/ctoup_plan_timeline/index.html` | The page as Office takes it, which `npm run build` writes |
 | `test/browser/` | Two people on one board, in Chromium and WebKit, with a page that stands for Office |
 

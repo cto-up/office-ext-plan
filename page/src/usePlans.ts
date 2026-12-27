@@ -1,4 +1,4 @@
-import type { AppCard, OfficeApp } from "office-app-sdk";
+import type { AppCard, OfficeApp } from "office-ext-sdk";
 import { computed, shallowRef } from "vue";
 import type { Cards } from "./cards";
 import { isoOf, today } from "./days";

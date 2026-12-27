@@ -1,5 +1,5 @@
 /** What a phone shows: a list by when, and a new day in two taps. */
-import type { AppCard, AppCardType } from "office-app-sdk";
+import type { AppCard, AppCardType } from "office-ext-sdk";
 import { firstOfWeek, weekOf } from "./days";
 import { datesOf, isDone, type Dates, type Entry } from "./plan";
 

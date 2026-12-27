@@ -1,6 +1,6 @@
 /** A plan by milestones: each with the cards it waits on. Office keeps the
  * links; nothing is kept here. */
-import type { AppCard } from "office-app-sdk";
+import type { AppCard } from "office-ext-sdk";
 import { dayOf } from "./days";
 import { isDone, MILESTONE } from "./plan";
 
