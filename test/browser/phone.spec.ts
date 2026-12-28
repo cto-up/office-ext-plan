@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import { board, card, task } from "../board";
 import { day, openOffice } from "./office";
 
+// On a Monday, the day in a week is offered once, as Monday.
+const IN_A_WEEK = /^(In a week|Monday|Dans une semaine|Lundi),/;
+
 const eli = { ownerId: "u-eli", ownerName: "Eli King" };
 const web = { tags: ["web"] };
 const cards = () => ({
@@ -53,7 +56,7 @@ test("a late card goes to a new day in two taps, with what it runs into, and Und
   await expect(
     sheet.getByRole("button", { name: "Choose a day" }),
   ).toBeDisabled();
-  await sheet.getByRole("button", { name: /^In a week/ }).tap();
+  await sheet.getByRole("button", { name: IN_A_WEEK }).last().tap();
   await expect(sheet.getByRole("status")).toContainText(
     "Eli King starts “Build the page templates” on",
   );
@@ -150,7 +153,8 @@ for (const dark of [false, true])
     await page.keyboard.press("Enter");
     await f!
       .getByRole("dialog")
-      .getByRole("button", { name: /^(In a week|Dans une semaine)/ })
+      .getByRole("button", { name: IN_A_WEEK })
+      .last()
       .press("Enter");
     await check("sheet");
     await page.keyboard.press("Escape");
