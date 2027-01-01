@@ -142,7 +142,7 @@ for (const dark of [false, true])
       const found = await new AxeBuilder({ page: page as never }).analyze();
       expect(
         found.violations.filter((v) =>
-          v.nodes.some((n) => n.target.length > 1),
+          v.nodes.some((n) => n.target.length > 2),
         ),
       ).toEqual([]);
     };

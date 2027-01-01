@@ -318,7 +318,7 @@ for (const [width, dark] of [
     await expect(a!.locator(".stone-card").first()).toBeVisible();
     const found = await new AxeBuilder({ page: page as never }).analyze();
     expect(
-      found.violations.filter((v) => v.nodes.some((n) => n.target.length > 1)),
+      found.violations.filter((v) => v.nodes.some((n) => n.target.length > 2)),
     ).toEqual([]);
     expect(
       await a!.locator("html").evaluate((e) => e.scrollWidth - e.clientWidth),

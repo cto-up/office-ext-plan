@@ -19,6 +19,8 @@ export interface Person {
   id: string;
   locale?: string;
   path?: string;
+  /** The card whose button opened the page. */
+  card?: { id: string; title: string };
 }
 declare global {
   interface Window {
@@ -29,7 +31,7 @@ declare global {
       elements: Record<string, AppElement>;
       apply: (ops: AppOp[]) => number;
       /** Where Back leads. */
-      goTo: (who: string, path: string) => void;
+      goTo: (who: string, path: string, card?: Person["card"]) => void;
       change: (id: string, set: Partial<AppCard>) => void;
       quiet: boolean;
       /** Who may not open which cards. */
@@ -149,7 +151,8 @@ export async function openOffice(
             });
           return version;
         },
-        goTo: (who, path) => tell(who, { event: "navigate", data: { path } }),
+        goTo: (who, path, card) =>
+          tell(who, { event: "navigate", data: { path, card } }),
         cards,
         calls: [],
         paths: {},
@@ -178,6 +181,7 @@ export async function openOffice(
             surface: "full_page",
             full: false,
             page: { path: p.path ?? "" },
+            card: p.card,
             theme,
           };
         }
@@ -292,6 +296,9 @@ export async function openOffice(
     },
   );
   return Object.fromEntries(
-    people.map((p) => [p.id, page.frameLocator(`#${p.id}`)]),
+    people.map((p) => [
+      p.id,
+      page.frameLocator(`#${p.id}`).frameLocator("iframe"),
+    ]),
   );
 }

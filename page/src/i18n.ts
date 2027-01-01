@@ -89,6 +89,13 @@ const en = {
     "Working on several projects? A plan is some of these cards, with a name.",
   planGone: "This plan is no longer there. Here are the others.",
   planEmpty: "This plan has no card yet. Add one, or pick some from the board.",
+  cardInNone: (card: string) => `“${card}” is in no plan`,
+  cardInSome: (card: string) => `“${card}” is in several plans`,
+  toOne: "Add it to one of these:",
+  whichPlan: "Which one do you want to see?",
+  amongEvery: "Show it among every card",
+  cardNotHere: (card: string) =>
+    `“${card}” is not among the cards of this page. Open it from the board of its team.`,
   noDateYet: "No date yet",
   starts: (day: string) => `starts ${day}`,
   oneLate: "1 card is late",
@@ -287,6 +294,13 @@ const fr: typeof en = {
   planGone: "Ce plan n'existe plus. Voici les autres.",
   planEmpty:
     "Ce plan n'a pas encore de carte. Ajoutez-en une, ou choisissez-en sur le tableau.",
+  cardInNone: (card) => `« ${card} » n'est dans aucun plan`,
+  cardInSome: (card) => `« ${card} » est dans plusieurs plans`,
+  toOne: "Ajoutez-la à l'un d'eux :",
+  whichPlan: "Lequel voulez-vous voir ?",
+  amongEvery: "La voir parmi toutes les cartes",
+  cardNotHere: (card) =>
+    `« ${card} » n'est pas parmi les cartes de cette page. Ouvrez-la depuis le tableau de son équipe.`,
   noDateYet: "Pas encore de date",
   starts: (day) => `commence le ${day}`,
   oneLate: "1 carte est en retard",

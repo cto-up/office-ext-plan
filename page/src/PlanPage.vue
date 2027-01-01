@@ -35,6 +35,8 @@ const props = defineProps<{
   narrow: boolean;
   /** A card to show first. */
   first: string | null;
+  /** Whether that card is open too, as when its button led here. */
+  chosen?: boolean;
   w: Words;
   locale: string;
 }>();
@@ -86,7 +88,7 @@ const late = computed(() =>
 const next = computed(() => nextMilestone(entries.value, props.now));
 const done = computed(() => props.cards.filter(isDone).length);
 
-const chosen = ref<string | null>(null);
+const chosen = ref(props.chosen ? props.first : null);
 const refused = ref(false);
 const card = computed(() =>
   chosen.value ? props.cards.find((c) => c.id === chosen.value) : undefined,
@@ -154,7 +156,9 @@ function toLate() {
     ?.focus();
 }
 onMounted(() => {
-  if (props.first) void nextTick(() => line.value?.reveal(props.first!));
+  if (!props.first) return;
+  void nextTick(() => line.value?.reveal(props.first!));
+  if (props.chosen && !props.narrow) select(props.first, true);
 });
 </script>
 

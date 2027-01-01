@@ -8,6 +8,8 @@ import { cardsWith, freeTag, MAX_NAME, tagFor, type Plan } from "./plans";
 
 const props = defineProps<{
   cards: AppCard[];
+  /** The one it is made for. */
+  first?: string;
   plans: Plan[];
   busy: boolean;
   /** Why Office did not take it. */
@@ -22,7 +24,7 @@ const emit = defineEmits<{
 
 const name = ref("");
 const empty = ref(false);
-const picked = ref(new Set<string>());
+const picked = ref(new Set(props.first ? [props.first] : []));
 const takeIn = ref(false);
 const wrong = ref("");
 
@@ -94,13 +96,11 @@ function make() {
           <legend>{{ w.startWith }}</legend>
           <label :class="{ on: !empty }">
             <input v-model="empty" type="radio" :value="false" class="sr" />
-            <strong>{{ w.fromBoard }}</strong
-            >{{ w.fromBoardHint }}
+            <strong>{{ w.fromBoard }}</strong>{{ w.fromBoardHint }}
           </label>
           <label :class="{ on: empty }">
             <input v-model="empty" type="radio" :value="true" class="sr" />
-            <strong>{{ w.fromNothing }}</strong
-            >{{ w.fromNothingHint }}
+            <strong>{{ w.fromNothing }}</strong>{{ w.fromNothingHint }}
           </label>
         </fieldset>
         <CardPicker

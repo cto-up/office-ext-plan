@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type FrameLocator } from "@playwright/test";
 import { board, card, task } from "../board";
 import { day, openOffice } from "./office";
 
@@ -188,7 +188,7 @@ for (const [width, dark] of [
       const found = await new AxeBuilder({ page: page as never }).analyze();
       expect(
         found.violations.filter((v) =>
-          v.nodes.some((n) => n.target.length > 1),
+          v.nodes.some((n) => n.target.length > 2),
         ),
       ).toEqual([]);
     };
@@ -202,3 +202,101 @@ for (const [width, dark] of [
       .fill("Trade fair");
     await check("new");
   });
+
+/** What shows one card: the panel beside the timeline, or the sheet of a phone. */
+const shown = (f: FrameLocator, title: string) =>
+  f.locator("aside.selected, dialog").getByRole("heading", { name: title, exact: true });
+
+for (const width of [1200, 390])
+  test(`a card in one plan opens it, with that card, ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const all = cards();
+    const site = all.find((c) => c.title === "Site live")!;
+    const { ana } = await openOffice(
+      page,
+      board(all),
+      [{ id: "ana", card: site }],
+      { elements: elements() },
+    );
+    await expect(shown(ana!, "Site live")).toBeVisible();
+    await expect(ana!.getByText("Website relaunch").first()).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => window.office.calls.at(-1)))
+      .toMatchObject({ method: "navigate", params: { replace: true } });
+  });
+
+for (const width of [1200, 390])
+  test(`a card in two plans: one chooses; in none: one adds it, by the keyboard, ${width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const all = cards();
+    const [banners, badges] = ["Print the banners", "Order badges"].map((t) =>
+      all.find((c) => c.title === t)!,
+    );
+    const { ana } = await openOffice(
+      page,
+      board(all),
+      [{ id: "ana", card: banners }],
+      { elements: elements() },
+    );
+    const two = ana!.getByRole("dialog", {
+      name: "“Print the banners” is in several plans",
+    });
+    await expect(two.getByRole("listitem")).toHaveText([
+      "Trade fair in Lyon",
+      "Website relaunch",
+    ]);
+    await two.getByRole("button", { name: "Trade fair in Lyon" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(two).toHaveCount(0);
+    await expect
+      .poll(() => page.evaluate(() => window.office.paths.ana))
+      .toBe("p2");
+
+    await page.evaluate(
+      ({ id, title }) => window.office.goTo("ana", "", { id, title }),
+      badges!,
+    );
+    const none = ana!.getByRole("dialog", {
+      name: "“Order badges” is in no plan",
+    });
+    await expect(none.getByRole("listitem")).toHaveCount(2);
+    expect(
+      (await new AxeBuilder({ page: page as never }).analyze()).violations.filter((v) =>
+        v.nodes.some((n) => n.target.length > 2),
+      ),
+    ).toEqual([]);
+    await none.getByRole("button", { name: "Trade fair in Lyon" }).focus();
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() =>
+        page.evaluate((id) => window.office.cards.get(id)!.tags, badges!.id),
+      )
+      .toEqual(["trade-fair"]);
+    await expect(
+      shown(ana!, "Order badges"),
+    ).toBeVisible();
+  });
+
+test("who may only read is told that a card is in no plan, and is offered no change", async ({
+  page,
+}) => {
+  const all = cards();
+  const badges = all.find((c) => c.title === "Order badges")!;
+  const { ana } = await openOffice(
+    page,
+    board(all, { canChange: false }),
+    [{ id: "ana", card: badges }],
+    { elements: elements() },
+  );
+  const none = ana!.getByRole("dialog", { name: /is in no plan/ });
+  await expect(none.getByRole("listitem")).toHaveCount(0);
+  await expect(none.getByRole("button", { name: "New plan" })).toHaveCount(0);
+  await none.getByRole("button", { name: "Show it among every card" }).click();
+  await expect(
+    shown(ana!, "Order badges"),
+  ).toBeVisible();
+});

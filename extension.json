@@ -1,7 +1,7 @@
 {
   "id": "com.ctoup.plan",
   "prefix": "ctoup_plan",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "name": {
     "en": "Plan",
     "fr": "Plan"
@@ -11,6 +11,7 @@
     "fr": "Voyez les cartes de votre équipe sur un calendrier, et déplacez-les."
   },
   "icon": "calendar",
+  "category": "plan",
   "gets": [
     {
       "en": "Every dated card of the board is on a timeline, for the whole team",
@@ -33,11 +34,7 @@
           "description": "A plan: the cards of the board that have its tag.",
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "type",
-            "name",
-            "tag"
-          ],
+          "required": ["type", "name", "tag"],
           "properties": {
             "type": {
               "const": "plan"
@@ -62,12 +59,7 @@
           }
         }
       },
-      "permissions": [
-        "state",
-        "cards:read",
-        "cards:change",
-        "cards:create"
-      ],
+      "permissions": ["state", "cards:read", "cards:change", "cards:create"],
       "starters": [
         {
           "key": "blank",
@@ -107,11 +99,7 @@
         "key": "ctoup_plan_impact",
         "on": "card",
         "kind": "choice",
-        "choices": [
-          "low",
-          "medium",
-          "high"
-        ],
+        "choices": ["low", "medium", "high"],
         "label": {
           "en": "Impact",
           "fr": "Impact"
@@ -126,9 +114,7 @@
           "fr": "Tâche"
         },
         "icon": "list-checks",
-        "fields": [
-          "ctoup_plan_start"
-        ]
+        "fields": ["ctoup_plan_start"]
       },
       {
         "key": "ctoup_plan_milestone",
@@ -145,9 +131,26 @@
           "fr": "Risque"
         },
         "icon": "scale",
-        "fields": [
-          "ctoup_plan_impact"
-        ]
+        "fields": ["ctoup_plan_impact"]
+      }
+    ],
+    "commands": [
+      {
+        "key": "ctoup_plan_show",
+        "on": "card",
+        "effect": "read",
+        "for": ["people"],
+        "label": {
+          "en": "Show in the plan",
+          "fr": "Voir dans le plan"
+        },
+        "description": {
+          "en": "Opens the plan of this card, with the card in view.",
+          "fr": "Ouvre le plan de cette carte, avec la carte en vue."
+        },
+        "opens": {
+          "page": "plan"
+        }
       }
     ]
   }

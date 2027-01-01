@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import type { AppCard, OfficeApp } from "office-ext-sdk";
+import type { AppCard, AppOpenedFrom, OfficeApp } from "office-ext-sdk";
 import type { OfficeToast } from "office-ext-sdk/parts";
-import { computed, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
+import CardPlans from "./CardPlans.vue";
 import { useCards } from "./cards";
 import { today } from "./days";
 import { wordsFor } from "./i18n";
@@ -9,7 +10,7 @@ import NewPlan from "./NewPlan.vue";
 import { EVERY, pathOf, placeOf, type Place } from "./place";
 import PlanAsk from "./PlanAsk.vue";
 import PlanPage from "./PlanPage.vue";
-import { cardsWith, MAX_PLANS } from "./plans";
+import { cardsWith, MAX_PLANS, type Plan } from "./plans";
 import PlansHome from "./PlansHome.vue";
 import PlansSheet from "./PlansSheet.vue";
 import { usePlans } from "./usePlans";
@@ -29,11 +30,20 @@ const team = usePlans(props.app, plan, w, say);
 const now = ref(today());
 const midnight = setInterval(() => (now.value = today()), 60_000);
 
+const ask = ref<"plans" | "new" | "rename" | "pick" | "remove" | "card" | null>(
+  null,
+);
 const place = ref<Place>(placeOf(props.app.context.page?.path ?? ""));
-const stopPlace = props.app.onNavigate((path) => (place.value = placeOf(path)));
-function go(to: Partial<Place>) {
+/** The card whose button opened the page. */
+const from = ref<AppOpenedFrom["card"]>(props.app.context.card);
+const stopPlace = props.app.onNavigate((path, { card }) => {
+  place.value = placeOf(path);
+  ask.value = null;
+  from.value = card;
+});
+function go(to: Partial<Place>, replace = false) {
   place.value = { ...place.value, ...to };
-  props.app.navigate(pathOf(place.value));
+  props.app.navigate(pathOf(place.value), { replace });
 }
 onBeforeUnmount(() => {
   clearInterval(midnight);
@@ -64,13 +74,48 @@ function open(id: string, card: string | null = null) {
   go({ plan: id, ...(card && { view: "timeline" }) });
 }
 
+const landed = ref<AppCard>();
+const inPlans = ref<Plan[]>([]);
+/** Each time a card is shown from its button, the page starts again on it. */
+const times = ref(0);
+/** Back then returns to the card, not to where the page was before it. */
+function show(plan: string, { id }: AppCard) {
+  ask.value = null;
+  first.value = id;
+  times.value++;
+  go({ plan, view: "timeline" }, true);
+}
+watch(
+  [from, board],
+  ([card, there]) => {
+    if (!card || !there) return;
+    from.value = undefined;
+    const known = cards.value.get(card.id);
+    if (!known) return say(w.cardNotHere(card.title));
+    inPlans.value = team.plans.value.filter((p) => known.tags.includes(p.tag));
+    landed.value = known;
+    if (inPlans.value.length === 1) show(inPlans.value[0]!.id, known);
+    else ask.value = "card";
+  },
+  { immediate: true, flush: "post" },
+);
+const choices = computed(() =>
+  inPlans.value.length
+    ? inPlans.value
+    : team.plans.value.filter((p) => !p.finishedAt),
+);
+async function showIn(p: Plan) {
+  const card = landed.value!;
+  if (!inPlans.value.length) await team.add(p.tag, [card]);
+  show(p.id, card);
+}
+
 const phone = matchMedia("(max-width: 639px)");
 const narrow = ref(phone.matches);
 const turned = () => (narrow.value = phone.matches);
 phone.addEventListener("change", turned);
 onBeforeUnmount(() => phone.removeEventListener("change", turned));
 
-const ask = ref<"plans" | "new" | "rename" | "pick" | "remove" | null>(null);
 const busy = ref(false);
 const refused = ref("");
 const others = computed(() => [
@@ -95,7 +140,8 @@ function pick({ detail: { id } }: Picked) {
   else ask.value = id as "pick";
 }
 
-function begin() {
+function begin(withCard = false) {
+  if (!withCard) landed.value = undefined;
   if (team.full.value) say(w.tooManyPlans(MAX_PLANS));
   else ask.value = "new";
   refused.value = "";
@@ -107,7 +153,9 @@ async function make(name: string, tag: string, picked: AppCard[]) {
   refused.value = why ?? "";
   if (!id) return;
   ask.value = null;
-  open(id);
+  if (landed.value && picked.some((c) => c.id === landed.value!.id))
+    show(id, landed.value);
+  else open(id);
 }
 function done(run: (p: NonNullable<typeof here.value>) => unknown) {
   ask.value = null;
@@ -150,11 +198,12 @@ async function act(run: () => Promise<unknown>) {
         :locale="locale"
         @open="open"
         @late="open"
-        @make="begin"
+        @make="begin()"
       />
       <PlanPage
         v-else
-        :key="place.plan"
+        :key="`${place.plan} ${times}`"
+        :chosen="!!times && first === landed?.id"
         :app="app"
         :plan="plan"
         :of="here"
@@ -207,13 +256,26 @@ async function act(run: () => Promise<unknown>) {
           class="note muted"
         >
           {{ w.noPlan }}
-          <button type="button" class="link steel" @click="begin">
+          <button type="button" class="link steel" @click="begin()">
             {{ w.newPlan }}
           </button>
         </p>
       </PlanPage>
+      <CardPlans
+        v-if="ask === 'card'"
+        :title="landed!.title"
+        :plans="choices"
+        :none="!inPlans.length"
+        :can-edit="team.canEdit.value"
+        :w="w"
+        @close="ask = null"
+        @pick="showIn"
+        @make="begin(true)"
+        @every="show(EVERY, landed!)"
+      />
       <NewPlan
-        v-if="ask === 'new'"
+        v-else-if="ask === 'new'"
+        :first="landed?.id"
         :cards="all"
         :plans="team.plans.value"
         :busy="busy"
@@ -240,7 +302,7 @@ async function act(run: () => Promise<unknown>) {
             open(id);
           }
         "
-        @make="begin"
+        @make="begin()"
       />
       <PlanAsk
         v-else-if="ask && here"

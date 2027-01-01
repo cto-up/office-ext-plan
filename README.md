@@ -14,6 +14,12 @@ An extension of Office: a team's cards on a timeline, moved by hand or by keyboa
 | `apps/ctoup_plan_timeline/index.html` | The page as Office takes it, which `npm run build` writes |
 | `test/browser/` | Two people on one board, in Chromium and WebKit, with a page that stands for Office |
 
+## Go to the plan from a card
+
+1. On a card of the team, select **Show in the plan**.
+   Check: Plan opens on the plan of the card, with the card open. Back returns to it.
+2. It is in several plans? Choose one. In none? Choose the plan to add it to, or make a new one.
+
 ## Work on it
 
 1. Run `make install`, then `make test`. `make` alone lists every command.
